@@ -34,3 +34,8 @@ GymShift — connect your Hevy account and shift your training into gear.
 - Rotating the Hevy client secret invalidates existing sessions (the cookie key is derived from it); users simply reconnect.
 - Hevy documents no token-revocation endpoint, so logout is local; users can also disconnect the app in Hevy settings.
 Production (free, Vercel Hobby): https://gymshift-five.vercel.app/
+
+## Training data UI (readonly)
+
+- `GET /api/hevy/bootstrap` aggregates Hevy `GET /v1/user/info`, `GET /v1/routines` (paginated, up to 5 pages), `GET /v1/workouts?page=1&pageSize=10` and `GET /v1/workouts/count`, normalized for the UI. It never writes to Hevy.
+- The home page shows real routines/workouts when connected; when disconnected, empty, or the API fails it falls back to a clearly labelled Sandbox. Local day selection is a preview only and does not write back.
