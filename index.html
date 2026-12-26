@@ -244,3 +244,151 @@ load();
 </script>
 </body>
 </html>
+<script>
+// GymShift writeback panel: seed starter routines + apply a shift back to Hevy.
+(function () {
+  var style = document.createElement('style');
+  style.textContent = [
+    '#writebackCard{margin-top:16px}',
+    '.wb-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-top:10px;background:#fbfbfc}',
+    '.wb-row b{font-size:15px}.wb-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}',
+    '.wb-controls select{font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:999px;background:#fff}',
+    '#wbStatus{display:none;margin-top:14px;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}',
+    '#wbStatus.show{display:block}#wbStatus.err{background:#fef2f2;border-color:#fecaca;color:#991b1b}',
+    '.wb-seed{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#052e16,#14532d);color:#fff;border-radius:18px;padding:16px;margin-top:12px}',
+    '.wb-seed p{margin:4px 0 0;color:rgba(255,255,255,.82);font-size:13px;line-height:1.55;max-width:640px}'
+  ].join('');
+  document.head.appendChild(style);
+  var heroSub = document.getElementById('heroSub');
+  if (heroSub) heroSub.textContent = '连接 Hevy 后可查看真实课表与训练记录，并把进阶、减载或加量一键写回 Hevy。空账号可先一键生成示例课表，马上体验完整流程。';
+  var footer = document.querySelector('footer');
+  if (footer && footer.childNodes[0]) footer.childNodes[0].textContent = 'GymShift · Hevy 数据读写 · 写回前均需确认 · 未连接时使用 Sandbox 示例';
+  setTimeout(function () {
+    ['routineSub', 'workoutSub'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = el.textContent.replace('（只读）', '').replace('只读', '真实数据');
+    });
+  }, 1800);
+  var card = document.createElement('section');
+  card.className = 'card';
+  card.id = 'writebackCard';
+  card.innerHTML = '<h3>写回 Hevy <span class="tag real">Seed + Writeback</span></h3>' +
+    '<p class="sub">空账号先生成两套示例课表；已有课表可选择进阶（加重）、减载（-10%）或加量（每动作 +1 组），确认后直接更新 Hevy 中的课表，并回读校验。</p>' +
+    '<div id="wbBody"><p class="empty">正在检查 Hevy 连接…</p></div><div id="wbStatus" role="status"></div>';
+  var grid = document.querySelector('.grid');
+  if (grid && grid.parentNode) grid.parentNode.insertBefore(card, grid.nextSibling);
+  else document.body.appendChild(card);
+  var body = card.querySelector('#wbBody');
+  var status = card.querySelector('#wbStatus');
+  function showStatus(text, isErr) {
+    status.textContent = text;
+    status.className = 'show' + (isErr ? ' err' : '');
+  }
+  var flash = sessionStorage.getItem('gymshift_flash');
+  if (flash) { sessionStorage.removeItem('gymshift_flash'); showStatus(flash, false); }
+  function post(payload) {
+    return fetch('/api/hevy/routines', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (!res.ok || !data || !data.ok) {
+          var msg = (data && (data.message || data.detail)) || ('请求失败（' + res.status + '）');
+          if (data && data.error === 'scope_missing') msg = 'Hevy 授权缺少写权限（modify-routine）。请断开后重新连接并同意授权。';
+          if (data && data.error === 'not_connected') msg = '尚未连接 Hevy，请先点击右上角「连接 Hevy」。';
+          throw new Error(msg);
+        }
+        return data;
+      });
+    });
+  }
+  function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = label; }
+  fetch('/api/hevy/bootstrap', { headers: { accept: 'application/json' }, cache: 'no-store' })
+    .then(function (res) {
+      if (res.status === 401) {
+        body.innerHTML = '<div class="wb-seed"><div><b>先连接 Hevy，再生成示例课表</b><p>连接后，GymShift 可为空账号创建 Upper Strength 与 Lower + Core 两套课表，并支持把进阶 / 减载 / 加量写回 Hevy。</p></div><a class="btn primary" href="/api/auth/start">连接 Hevy</a></div>';
+        return null;
+      }
+      return res.json();
+    })
+    .then(function (data) {
+      if (!data) return;
+      var routines = Array.isArray(data.routines) ? data.routines : [];
+      body.innerHTML = '';
+      var hasSeed = routines.some(function (r) { return (r.title || '').indexOf('GymShift ·') === 0; });
+      if (!hasSeed && routines.length < 3) {
+        var seedBox = document.createElement('div');
+        seedBox.className = 'wb-seed';
+        seedBox.innerHTML = '<div><b>' + (routines.length ? '补一套 GymShift 示例课表' : 'Hevy 里还没有课表') + '</b>' +
+          '<p>一键在你的 Hevy 账号创建「GymShift · Upper Strength」与「GymShift · Lower + Core」，含动作、组数、重量与休息时间。重复点击不会重复创建。</p></div>';
+        var seedBtn = document.createElement('button');
+        seedBtn.type = 'button';
+        seedBtn.className = 'btn primary';
+        seedBtn.textContent = '生成示例课表到 Hevy';
+        seedBtn.onclick = function () {
+          if (!confirm('将在你的 Hevy 账号创建两套 GymShift 示例课表，继续吗？')) return;
+          busy(seedBtn, true, '正在创建…');
+          post({ action: 'seed' }).then(function (r) {
+            var names = (r.created || []).map(function (c) { return c.title; }).join('、');
+            sessionStorage.setItem('gymshift_flash', r.already_seeded ? '示例课表已存在，未重复创建。' : ('已创建并写入 Hevy：' + names + '。'));
+            location.reload();
+          }).catch(function (e) {
+            busy(seedBtn, false, '生成示例课表到 Hevy');
+            showStatus('创建失败：' + e.message, true);
+          });
+        };
+        seedBox.appendChild(seedBtn);
+        body.appendChild(seedBox);
+      }
+      if (!routines.length) {
+        var hint = document.createElement('p');
+        hint.className = 'sub';
+        hint.style.marginTop = '12px';
+        hint.textContent = '创建后这里会出现每套课表的写回控制：进阶 / 减载 / 加量。';
+        body.appendChild(hint);
+        return;
+      }
+      routines.forEach(function (r) {
+        var row = document.createElement('div');
+        row.className = 'wb-row';
+        var name = document.createElement('b');
+        name.textContent = r.title || '未命名课表';
+        var controls = document.createElement('div');
+        controls.className = 'wb-controls';
+        var select = document.createElement('select');
+        select.setAttribute('aria-label', '选择换挡方式');
+        [['progress', '进阶：加重'], ['deload', '减载：-10%'], ['volume', '加量：每动作 +1 组']].forEach(function (pair) {
+          var opt = document.createElement('option');
+          opt.value = pair[0]; opt.textContent = pair[1];
+          select.appendChild(opt);
+        });
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn primary';
+        btn.textContent = '写回 Hevy';
+        btn.onclick = function () {
+          var label = select.options[select.selectedIndex].textContent;
+          if (!confirm('将「' + (r.title || '课表') + '」按「' + label + '」更新并写回 Hevy，继续吗？')) return;
+          busy(btn, true, '正在写回…');
+          post({ action: 'apply', routineId: r.id, mode: select.value }).then(function (res) {
+            var detail = res.mode === 'volume' ? ('新增 ' + res.added_sets + ' 组') : ('更新 ' + res.changed_sets + ' 组');
+            sessionStorage.setItem('gymshift_flash', '已写回 Hevy：「' + res.routine.title + '」' + detail + (res.verified ? '，并已回读校验。' : '。'));
+            location.reload();
+          }).catch(function (e) {
+            busy(btn, false, '写回 Hevy');
+            showStatus('写回失败：' + e.message, true);
+          });
+        };
+        controls.appendChild(select);
+        controls.appendChild(btn);
+        row.appendChild(name);
+        row.appendChild(controls);
+        body.appendChild(row);
+      });
+    })
+    .catch(function () {
+      body.innerHTML = '<p class="empty">写回面板暂时无法读取连接状态，请刷新重试。</p>';
+    });
+})();
+</script>
