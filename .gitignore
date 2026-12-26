@@ -1,0 +1,14 @@
+# Secrets must never be committed. HEVY_CLIENT_SECRET lives only in
+# Vercel Project Settings -> Environment Variables.
+.env
+.env.*
+!.env.example
+.vercel
+node_modules
+
+
+
+
+
+
+
