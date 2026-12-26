@@ -521,7 +521,7 @@ load();
     root.querySelectorAll('[aria-label],[title],[placeholder]').forEach(function (el) {
       ['aria-label', 'title', 'placeholder'].forEach(function (a) {
         var v = el.getAttribute(a);
-        if (v) el.setAttribute(a, tr(v));
+        if (v && tr(v) !== v) el.setAttribute(a, tr(v));
       });
     });
   }
@@ -542,6 +542,6 @@ load();
     busy = false;
   }
   run();
-  new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true });
+  var observer = new MutationObserver(function () { observer.disconnect(); run(); observer.observe(document.body, { childList: true, subtree: true }); }); observer.observe(document.body, { childList: true, subtree: true }); setInterval(run, 1500);
 })();
 </script>
