@@ -96,42 +96,42 @@ const DAY = 86400000;
 const isoDaysAgo = (d, h=18) => { const t=new Date(Date.now()-d*DAY); t.setHours(h,0,0,0); return t.toISOString(); };
 const sandbox = {
   routines: [
-    {id:'sb-push',title:'推力日 · Push',exercises:[
-      {title:'杠铃卧推',rest_seconds:120,sets:[{weight_kg:60,reps:8},{weight_kg:60,reps:8},{weight_kg:55,reps:10}]},
-      {title:'哑铃肩推',rest_seconds:90,sets:[{weight_kg:20,reps:10},{weight_kg:20,reps:9}]},
-      {title:'绳索下压',rest_seconds:60,sets:[{weight_kg:25,reps:12},{weight_kg:25,reps:12}]}]},
-    {id:'sb-pull',title:'拉力日 · Pull',exercises:[
-      {title:'高位下拉',rest_seconds:90,sets:[{weight_kg:55,reps:10},{weight_kg:55,reps:10},{weight_kg:50,reps:12}]},
-      {title:'坐姿划船',rest_seconds:90,sets:[{weight_kg:50,reps:10},{weight_kg:50,reps:10}]},
-      {title:'哑铃弯举',rest_seconds:60,sets:[{weight_kg:12,reps:12},{weight_kg:12,reps:11}]}]},
-    {id:'sb-legs',title:'腿部日 · Legs',exercises:[
-      {title:'深蹲',rest_seconds:150,sets:[{weight_kg:80,reps:6},{weight_kg:80,reps:6},{weight_kg:70,reps:8}]},
-      {title:'罗马尼亚硬拉',rest_seconds:120,sets:[{weight_kg:70,reps:8},{weight_kg:70,reps:8}]},
-      {title:'腿举',rest_seconds:90,sets:[{weight_kg:120,reps:12},{weight_kg:120,reps:12}]}]}
+    {id:'sb-push',title:'Push day',exercises:[
+      {title:'Bench Press (Barbell)',rest_seconds:120,sets:[{weight_kg:60,reps:8},{weight_kg:60,reps:8},{weight_kg:55,reps:10}]},
+      {title:'Shoulder Press (Dumbbell)',rest_seconds:90,sets:[{weight_kg:20,reps:10},{weight_kg:20,reps:9}]},
+      {title:'Cable Pushdown',rest_seconds:60,sets:[{weight_kg:25,reps:12},{weight_kg:25,reps:12}]}]},
+    {id:'sb-pull',title:'Pull day',exercises:[
+      {title:'Lat Pulldown',rest_seconds:90,sets:[{weight_kg:55,reps:10},{weight_kg:55,reps:10},{weight_kg:50,reps:12}]},
+      {title:'Seated Row',rest_seconds:90,sets:[{weight_kg:50,reps:10},{weight_kg:50,reps:10}]},
+      {title:'Dumbbell Curl',rest_seconds:60,sets:[{weight_kg:12,reps:12},{weight_kg:12,reps:11}]}]},
+    {id:'sb-legs',title:'Leg day',exercises:[
+      {title:'Squat',rest_seconds:150,sets:[{weight_kg:80,reps:6},{weight_kg:80,reps:6},{weight_kg:70,reps:8}]},
+      {title:'Romanian Deadlift',rest_seconds:120,sets:[{weight_kg:70,reps:8},{weight_kg:70,reps:8}]},
+      {title:'Leg Press',rest_seconds:90,sets:[{weight_kg:120,reps:12},{weight_kg:120,reps:12}]}]}
   ],
   workouts: [
-    {id:'sb-w1',title:'推力日 · Push',start_time:isoDaysAgo(1),end_time:isoDaysAgo(1,19),exercises:[{title:'杠铃卧推',sets:[{weight_kg:60,reps:8},{weight_kg:60,reps:7}]}]},
-    {id:'sb-w2',title:'拉力日 · Pull',start_time:isoDaysAgo(3),end_time:isoDaysAgo(3,19),exercises:[{title:'高位下拉',sets:[{weight_kg:55,reps:10},{weight_kg:55,reps:9}]}]},
-    {id:'sb-w3',title:'腿部日 · Legs',start_time:isoDaysAgo(5),end_time:isoDaysAgo(5,19),exercises:[{title:'深蹲',sets:[{weight_kg:80,reps:6},{weight_kg:80,reps:5}]}]}
+    {id:'sb-w1',title:'Push day',start_time:isoDaysAgo(1),end_time:isoDaysAgo(1,19),exercises:[{title:'Bench Press (Barbell)',sets:[{weight_kg:60,reps:8},{weight_kg:60,reps:7}]}]},
+    {id:'sb-w2',title:'Pull day',start_time:isoDaysAgo(3),end_time:isoDaysAgo(3,19),exercises:[{title:'Lat Pulldown',sets:[{weight_kg:55,reps:10},{weight_kg:55,reps:9}]}]},
+    {id:'sb-w3',title:'Leg day',start_time:isoDaysAgo(5),end_time:isoDaysAgo(5,19),exercises:[{title:'Squat',sets:[{weight_kg:80,reps:6},{weight_kg:80,reps:5}]}]}
   ]
 };
 let state = {mode:'loading',routines:[],workouts:[],user:null,total:null,selected:null,previewDay:null};
 
 function volume(item){return (item.exercises||[]).reduce((sum,e)=>sum+(e.sets||[]).reduce((s,x)=>s+((x.weight_kg||0)*(x.reps||0)),0),0)}
 function setCount(item){return (item.exercises||[]).reduce((s,e)=>s+(e.sets||[]).length,0)}
-function fmt(n){return Math.round(n).toLocaleString('zh-CN')}
-function fmtDate(v){const d=new Date(v);return isNaN(d)?'时间未知':d.toLocaleDateString('zh-CN',{month:'numeric',day:'numeric',weekday:'short'})+' '+d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}
+function fmt(n){return Math.round(n).toLocaleString('en-US')}
+function fmtDate(v){const d=new Date(v);return isNaN(d)?'Time unknown':d.toLocaleDateString('en-US',{month:'numeric',day:'numeric',weekday:'short'})+' '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}
 function duration(w){const a=new Date(w.start_time),b=new Date(w.end_time);if(isNaN(a)||isNaN(b)||b<=a)return '';const m=Math.round((b-a)/60000);return m>=60?Math.floor(m/60)+' 小时 '+(m%60)+' 分':m+' 分钟'}
 function monday(){const d=new Date();d.setHours(0,0,0,0);const shift=(d.getDay()+6)%7;d.setDate(d.getDate()-shift);return d}
 function sameDay(a,b){return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate()}
 
 function renderWeek(){
-  const start=monday(), names=['一','二','三','四','五','六','日'], today=new Date();
+  const start=monday(), names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], today=new Date();
   $('week').innerHTML = names.map((n,i)=>{
     const d=new Date(start.getTime()+i*DAY);
     const trained=state.workouts.some(w=>sameDay(new Date(w.start_time),d));
     const cls=['day',sameDay(d,today)?'today':'',trained?'trained':'',state.previewDay===i?'preview':''].join(' ');
-    return '<button type="button" class="'+cls+'" data-day="'+i+'"><small>周'+n+'</small><b>'+d.getDate()+'</b><small>'+(trained?'已训练':sameDay(d,today)?'今天':'—')+'</small></button>';
+    return '<button type="button" class="'+cls+'" data-day="'+i+'"><small>'+n+'</small><b>'+d.getDate()+'</b><small>'+(trained?'已训练':sameDay(d,today)?'今天':'—')+'</small></button>';
   }).join('');
   document.querySelectorAll('[data-day]').forEach(el=>el.onclick=()=>{state.previewDay=Number(el.dataset.day);renderWeek();renderPreview()});
   renderPreview();
@@ -140,13 +140,13 @@ function renderPreview(){
   const r=state.routines.find(x=>state.selected&&state.selected.kind==='routine'&&x.id===state.selected.id)||state.routines[0];
   if(state.previewDay===null||!r){$('previewNote').textContent='';return}
   const d=new Date(monday().getTime()+state.previewDay*DAY);
-  $('previewNote').textContent='本地预览：'+d.toLocaleDateString('zh-CN',{month:'numeric',day:'numeric',weekday:'long'})+' 安排「'+r.title+'」（仅预览，未Write back to Hevy）。';
+  $('previewNote').textContent='Local preview: '+d.toLocaleDateString('en-US',{month:'numeric',day:'numeric',weekday:'long'})+' 安排「'+r.title+'」（仅预览，未Write back to Hevy）。';
 }
 function itemHtml(item,kind){
   const selected=state.selected&&state.selected.kind===kind&&state.selected.id===item.id;
   const meta=kind==='routine'
-    ? (item.exercises||[]).length+' 个动作 · '+setCount(item)+' 组 · 计划容量 '+fmt(volume(item))+' kg'
-    : fmtDate(item.start_time)+(duration(item)?' · '+duration(item):'')+' · '+(item.exercises||[]).length+' 个动作 · '+fmt(volume(item))+' kg';
+    ? (item.exercises||[]).length+' exercises · '+setCount(item)+' 组 · Planned volume '+fmt(volume(item))+' kg'
+    : fmtDate(item.start_time)+(duration(item)?' · '+duration(item):'')+' · '+(item.exercises||[]).length+' exercises · '+fmt(volume(item))+' kg';
   return '<button type="button" class="item'+(selected?' selected':'')+'" data-kind="'+kind+'" data-id="'+esc(item.id)+'" aria-pressed="'+selected+'"><span><h4>'+esc(item.title)+'</h4><span class="meta">'+esc(meta)+'</span></span><span class="chev">›</span></button>';
 }
 function setLabel(s){
@@ -162,16 +162,16 @@ function setLabel(s){
 function renderDetail(){
   const sel=state.selected;
   const item=sel?(sel.kind==='routine'?state.routines:state.workouts).find(x=>x.id===sel.id):null;
-  if(!item){$('detail').innerHTML='<div class="empty">暂无可显示的详情。</div>';return}
+  if(!item){$('detail').innerHTML='<div class="empty">No details to show yet.</div>';return}
   $('detailTitle').textContent=item.title;
   $('detailSub').textContent=sel.kind==='routine'
-    ? (item.exercises||[]).length+' 个动作 · '+setCount(item)+' 组 · 计划容量 '+fmt(volume(item))+' kg'
-    : fmtDate(item.start_time)+(duration(item)?' · '+duration(item):'')+' · 容量 '+fmt(volume(item))+' kg';
+    ? (item.exercises||[]).length+' exercises · '+setCount(item)+' 组 · Planned volume '+fmt(volume(item))+' kg'
+    : fmtDate(item.start_time)+(duration(item)?' · '+duration(item):'')+' · Volume '+fmt(volume(item))+' kg';
   $('detail').innerHTML=(item.exercises||[]).map(e=>
-    '<div class="ex"><div class="ex-head"><h4>'+esc(e.title)+'</h4><span class="meta">'+(e.rest_seconds?'休息 '+e.rest_seconds+' 秒':'')+'</span></div>'+
+    '<div class="ex"><div class="ex-head"><h4>'+esc(e.title)+'</h4><span class="meta">'+(e.rest_seconds?'Rest '+e.rest_seconds+' 秒':'')+'</span></div>'+
     (e.notes?'<p class="note">'+esc(e.notes)+'</p>':'')+
     '<div class="sets">'+(e.sets||[]).map((s,i)=>'<span class="set">第 '+(i+1)+' 组 · '+esc(setLabel(s))+'</span>').join('')+'</div></div>'
-  ).join('')||'<div class="empty">这条记录没有动作明细。</div>';
+  ).join('')||'<div class="empty">This workout has no exercise details.</div>';
 }
 function bindItems(){
   document.querySelectorAll('.item').forEach(el=>el.onclick=()=>{state.selected={kind:el.dataset.kind,id:el.dataset.id};render();
@@ -184,7 +184,7 @@ function render(){
   $('statWeek').textContent=weekCount;
   $('statTotal').textContent=state.total??state.workouts.length;
   $('statVolume').textContent=fmt(state.workouts.reduce((s,w)=>s+volume(w),0));
-  $('routines').innerHTML=state.routines.map(r=>itemHtml(r,'routine')).join('')||'<div class="empty">暂无课表。</div>';
+  $('routines').innerHTML=state.routines.map(r=>itemHtml(r,'routine')).join('')||'<div class="empty">No routines yet。</div>';
   $('workouts').innerHTML=state.workouts.map(w=>itemHtml(w,'workout')).join('')||'<div class="empty">暂无Recent workouts。</div>';
   renderWeek();renderDetail();bindItems();
 }
@@ -195,12 +195,12 @@ function setMode(mode,message){
   $('statusText').textContent=message;
   $('connect').hidden=real||mixed;
   $('logout').hidden=!(real||mixed);
-  $('routineTag').textContent=real?'Hevy 真实数据':'Sandbox';
+  $('routineTag').textContent=real?'Live Hevy data':'Sandbox';
   $('routineTag').className='tag'+(real?' real':'');
-  $('workoutTag').textContent=(real||mixed)?'Hevy 真实数据':'Sandbox';
+  $('workoutTag').textContent=(real||mixed)?'Live Hevy data':'Sandbox';
   $('workoutTag').className='tag'+((real||mixed)?' real':'');
-  $('routineSub').textContent=real?'来自 Hevy routines（只读），点选查看动作与计划组数。':'示例课表兜底；在 Hevy 创建 routines 后刷新即可自动替换。';
-  $('workoutSub').textContent=(real||mixed)?'来自 Hevy workouts 最近 10 条（只读）。':'示例训练记录，Connect Hevy 后自动替换为你的 workouts。';
+  $('routineSub').textContent=real?'From your Hevy routines (live data). Tap one to see its exercises and planned sets.':'示例课表兜底；在 Hevy 创建 routines 后刷新即可自动替换。';
+  $('workoutSub').textContent=(real||mixed)?'Your 10 most recent Hevy workouts (live data).':'Sample workouts — Connect Hevy to replace them with your workouts。';
 }
 function showBanner(text){$('banner').textContent=text||'';$('banner').className='banner'+(text?' show':'')}
 function useSandbox(message,banner){
@@ -214,32 +214,32 @@ async function load(){
   try{
     const res=await fetch('/api/hevy/bootstrap',{headers:{accept:'application/json'},cache:'no-store'});
     const data=await res.json().catch(()=>null);
-    if(res.status===401){useSandbox('未Connect Hevy · Sandbox 示例','尚未Connect Hevy，或登录已过期。当前显示 Sandbox 示例；点击「Connect Hevy」后将自动读取真实 routines 与 workouts。');return}
+    if(res.status===401){useSandbox('Hevy not connected · Sandbox sample','Hevy is not connected yet, or your session expired. Showing the Sandbox sample for now; click “Connect Hevy”后将自动读取真实 routines 与 workouts。');return}
     if(!res.ok||!data)throw new Error('bootstrap_'+res.status);
     state.user=data.user;state.total=data.counts?.workouts_total??null;
-    $('greeting').textContent=data.user?.name?data.user.name+'，今天练什么？':'已Connect Hevy，今天练什么？';
-    $('fetchedAt').textContent=data.fetched_at?'数据更新于 '+new Date(data.fetched_at).toLocaleString('zh-CN'):'';
-    const warnings=(data.warnings||[]).length?'部分 Hevy 数据读取失败（'+data.warnings.join('、')+'），已显示成功读取的部分。':'';
+    $('greeting').textContent=data.user?.name?data.user.name+'，what are we training today?':'Connected to Hevy — what are we training today?';
+    $('fetchedAt').textContent=data.fetched_at?'Data updated '+new Date(data.fetched_at).toLocaleString('en-US'):'';
+    const warnings=(data.warnings||[]).length?'Some Hevy data failed to load ('+data.warnings.join('、')+'), showing the parts that loaded.':'';
     if(Array.isArray(data.routines)&&data.routines.length){
       state.routines=data.routines;state.workouts=Array.isArray(data.workouts)?data.workouts:[];
       state.selected={kind:'routine',id:state.routines[0].id};
-      setMode('real','Hevy 已连接 · 真实数据');showBanner(warnings);render();
+      setMode('real','Hevy connected · Live data');showBanner(warnings);render();
     }else{
       state.routines=sandbox.routines;
       state.workouts=Array.isArray(data.workouts)?data.workouts:[];
       state.selected={kind:'routine',id:sandbox.routines[0].id};
-      setMode('empty','Hevy 已连接 · 暂无课表');
-      showBanner('Hevy 中暂未读取到 routines，已保留 Sandbox 课表兜底；Recent workouts仍为真实数据。'+warnings);render();
+      setMode('empty','Hevy connected · No routines yet');
+      showBanner('No routines found in Hevy yet, so the Sandbox routines are shown for now; recent workouts are still live data.'+warnings);render();
     }
   }catch(e){
-    useSandbox('接口异常 · Sandbox 示例','读取 Hevy 数据失败，当前自动切换为 Sandbox 示例，不影响浏览界面。稍后可点击「Refresh data」重试。');
+    useSandbox('API error · Sandbox sample','Failed to load Hevy data, so the Sandbox sample is shown instead. You can keep browsing, then click “Refresh data” to retry.');
   }finally{$('refresh').disabled=false}
 }
 $('refresh').onclick=load;
 $('logout').onclick=async()=>{await fetch('/api/auth/logout',{method:'POST'}).catch(()=>{});useSandbox('已断开 Hevy · Sandbox 示例','已Disconnect，当前显示 Sandbox 示例。')};
 const err=new URLSearchParams(location.search).get('error');
-const errors={access_denied:'你取消了 Hevy 授权，未连接。',state_mismatch:'授权校验失败（state 不匹配），请重新连接。'};
-if(err)showBanner(errors[err]||('连接失败：'+err));
+const errors={access_denied:'You cancelled the Hevy authorization, so nothing was connected.',state_mismatch:'Authorization check failed (state mismatch). Please connect again.'};
+if(err)showBanner(errors[err]||('Connection failed: '+err));
 load();
 </script>
 </body>
@@ -266,7 +266,7 @@ load();
   var fixCount = 0; var fixTimer = setInterval(function () { fixCount++; if (fixCount > 20) clearInterval(fixTimer);
     ['routineSub', 'workoutSub'].forEach(function (id) {
       var el = document.getElementById(id);
-      if (el) el.textContent = el.textContent.replace('（只读）', '').replace('只读', '真实数据');
+      if (el) el.textContent = el.textContent.replace('（只读）', '').replace('只读', 'live data');
     });
   }, 500);
   var card = document.createElement('section');
@@ -294,9 +294,9 @@ load();
     }).then(function (res) {
       return res.json().catch(function () { return null; }).then(function (data) {
         if (!res.ok || !data || !data.ok) {
-          var msg = (data && (data.message || data.detail)) || ('请求失败（' + res.status + '）');
-          if (data && data.error === 'scope_missing') msg = 'Hevy 授权缺少写权限（modify-routine）。请断开后重新连接并同意授权。';
-          if (data && data.error === 'not_connected') msg = '尚未Connect Hevy，请先点击右上角「Connect Hevy」。';
+          var msg = (data && (data.message || data.detail)) || ('Request failed (' + res.status + '）');
+          if (data && data.error === 'scope_missing') msg = 'Your Hevy authorization is missing write permission (modify-routine). Disconnect, reconnect and approve the permission.';
+          if (data && data.error === 'not_connected') msg = 'Hevy is not connected yet. Click “Connect Hevy” at the top right first.';
           throw new Error(msg);
         }
         return data;
@@ -307,7 +307,7 @@ load();
   fetch('/api/hevy/bootstrap', { headers: { accept: 'application/json' }, cache: 'no-store' })
     .then(function (res) {
       if (res.status === 401) {
-        body.innerHTML = '<div class="wb-seed"><div><b>先Connect Hevy，再生成示例课表</b><p>连接后，GymShift 可为空账号创建 Upper Strength 与 Lower + Core 两套课表，并支持把进阶 / 减载 / 加量Write back to Hevy。</p></div><a class="btn primary" href="/api/auth/start">Connect Hevy</a></div>';
+        body.innerHTML = '<div class="wb-seed"><div><b>Connect Hevy first, then generate demo routines</b><p>Once connected, GymShift can create for an empty account Upper Strength 与 Lower + Core 两套课表，并支持把进阶 / 减载 / 加量Write back to Hevy。</p></div><a class="btn primary" href="/api/auth/start">Connect Hevy</a></div>';
         return null;
       }
       return res.json();
@@ -320,22 +320,22 @@ load();
       if (!hasSeed && routines.length < 3) {
         var seedBox = document.createElement('div');
         seedBox.className = 'wb-seed';
-        seedBox.innerHTML = '<div><b>' + (routines.length ? '补一套 GymShift 示例课表' : 'Hevy 里还没有课表') + '</b>' +
-          '<p>一键在你的 Hevy 账号创建「GymShift · Upper Strength」与「GymShift · Lower + Core」，含动作、组数、重量与休息时间。重复点击不会重复创建。</p></div>';
+        seedBox.innerHTML = '<div><b>' + (routines.length ? 'Add the GymShift demo routines' : 'No routines in Hevy yet') + '</b>' +
+          '<p>Create in your Hevy account in one click: “GymShift · Upper Strength” and “GymShift · Lower + Core”, with exercises, sets, weights and rest times. Clicking again will not create duplicates.</p></div>';
         var seedBtn = document.createElement('button');
         seedBtn.type = 'button';
         seedBtn.className = 'btn primary';
-        seedBtn.textContent = '生成示例课表到 Hevy';
+        seedBtn.textContent = 'Generate demo routines in Hevy';
         seedBtn.onclick = function () {
-          if (!arm(seedBtn, '再次点击确认创建')) return;
-          busy(seedBtn, true, '正在创建…');
+          if (!arm(seedBtn, 'Click again to confirm creation')) return;
+          busy(seedBtn, true, 'Creating…');
           post({ action: 'seed' }).then(function (r) {
             var names = (r.created || []).map(function (c) { return c.title; }).join('、');
-            sessionStorage.setItem('gymshift_flash', r.already_seeded ? '示例课表已存在，未重复创建。' : ('已创建并写入 Hevy：' + names + '。'));
+            sessionStorage.setItem('gymshift_flash', r.already_seeded ? 'Demo routines already exist — not created again.' : ('Created in Hevy: ' + names + '。'));
             location.reload();
           }).catch(function (e) {
-            busy(seedBtn, false, '生成示例课表到 Hevy');
-            showStatus('创建失败：' + e.message, true);
+            busy(seedBtn, false, 'Generate demo routines in Hevy');
+            showStatus('Create failed: ' + e.message, true);
           });
         };
         seedBox.appendChild(seedBtn);
@@ -345,7 +345,7 @@ load();
         var hint = document.createElement('p');
         hint.className = 'sub';
         hint.style.marginTop = '12px';
-        hint.textContent = '创建后这里会出现每套课表的写回控制：进阶 / 减载 / 加量。';
+        hint.textContent = 'After creation, write-back controls for each routine will appear here: Progress / Deload / Volume.';
         body.appendChild(hint);
         return;
       }
@@ -353,12 +353,12 @@ load();
         var row = document.createElement('div');
         row.className = 'wb-row';
         var name = document.createElement('b');
-        name.textContent = r.title || '未命名课表';
+        name.textContent = r.title || 'Untitled routine';
         var controls = document.createElement('div');
         controls.className = 'wb-controls';
         var select = document.createElement('select');
-        select.setAttribute('aria-label', '选择换挡方式');
-        [['progress', '进阶：加重'], ['deload', '减载：-10%'], ['volume', '加量：每动作 +1 组']].forEach(function (pair) {
+        select.setAttribute('aria-label', 'Choose a shift');
+        [['progress', 'Progress: add weight'], ['deload', 'Deload: -10%'], ['volume', 'Volume: +1 set per exercise']].forEach(function (pair) {
           var opt = document.createElement('option');
           opt.value = pair[0]; opt.textContent = pair[1];
           select.appendChild(opt);
@@ -369,15 +369,15 @@ load();
         btn.textContent = 'Write back to Hevy';
         btn.onclick = function () {
           var label = select.options[select.selectedIndex].textContent;
-          if (!arm(btn, '再次点击确认写回')) return;
-          busy(btn, true, '正在写回…');
+          if (!arm(btn, 'Click again to confirm write-back')) return;
+          busy(btn, true, 'Writing back…');
           post({ action: 'apply', routineId: r.id, mode: select.value }).then(function (res) {
             var detail = res.mode === 'volume' ? ('新增 ' + res.added_sets + ' 组') : ('更新 ' + res.changed_sets + ' 组');
-            sessionStorage.setItem('gymshift_flash', '已Write back to Hevy：「' + res.routine.title + '」' + detail + (res.verified ? '，并已回读校验。' : '。'));
+            sessionStorage.setItem('gymshift_flash', 'Wrote back to Hevy: “' + res.routine.title + '」' + detail + (res.verified ? ', verified by reading back from Hevy.' : '。'));
             location.reload();
           }).catch(function (e) {
             busy(btn, false, 'Write back to Hevy');
-            showStatus('写回失败：' + e.message, true);
+            showStatus('Write-back failed: ' + e.message, true);
           });
         };
         controls.appendChild(select);
@@ -388,7 +388,7 @@ load();
       });
     })
     .catch(function () {
-      body.innerHTML = '<p class="empty">写回面板暂时无法读取连接状态，请刷新重试。</p>';
+      body.innerHTML = '<p class="empty">The write-back panel could not read your connection status. Please refresh and try again.</p>';
     });
 })();
 </script>
@@ -401,21 +401,21 @@ load();
   document.documentElement.lang = 'en';
   var meta = document.querySelector('meta[name="description"]');
   if (meta) meta.setAttribute('content', 'GymShift connects to your Hevy account, reviews your routines and workouts, and writes Progress, Deload and Volume shifts back to Hevy after you confirm.');
-  var pairs = [['Hevy 已连接 · 真实数据', 'Hevy connected · Live data'], ['Hevy 已连接 · 暂无课表', 'Hevy connected · No routines yet'], ['真实数据', 'Live data'], ['计划容量', 'Planned volume'], ['周一', 'Mon'], ['周二', 'Tue'], ['周三', 'Wed'], ['周四', 'Thu'], ['周五', 'Fri'], ['周六', 'Sat'], ['周日', 'Sun'], ['累计', 'Total '], ['近期', 'Recent '], ['看', 'view '], ['已连接', 'Connected'], ['容量', 'volume'], ['计划', 'Planned '], ['期', ''], ['近', 'Recent '], ['累', 'Total '], ['计', ''],['Training overview', 'Training overview'], ['Routines', 'Routines'], ['Workouts logged', 'Workouts logged'], ['Recent workouts容量', 'Recent volume'], ['Weekly rhythm', 'Weekly rhythm'], ['Recent workouts', 'Recent workouts'], ['Routine details', 'Routine details'], ['Write back to Hevy', 'Write back to Hevy'], ['Connect Hevy', 'Connect Hevy'], ['正在加载', 'Loading'], ['Checking your Hevy connection…', 'Checking your Hevy connection…'], ['Disconnect', 'Disconnect'], ['已Connect Hevy 账号：', 'Connected Hevy account: '], ['未Connect Hevy 账号，下方为沙盒预览。', 'Hevy account not connected — sandbox preview below.'], ['选择换挡方式', 'Choose a shift'], ['进阶：加重', 'Progress: add weight'], ['减载：-10%', 'Deload: -10%'], ['加量：每动作 +1 组', 'Volume: +1 set per exercise'], ['再次点击确认写回', 'Click again to confirm write-back'], ['再次点击确认断开', 'Click again to confirm disconnect'], ['再次点击确认创建', 'Click again to confirm creation'], ['正在写回…', 'Writing back…'], ['正在断开…', 'Disconnecting…'], ['正在创建…', 'Creating…'], ['已Disconnect。', 'Disconnected.'], ['未命名课表', 'Untitled routine'], ['未命名训练', 'Untitled workout'], ['暂无训练记录。', 'No workouts yet.'], ['暂无课表。', 'No routines yet.'], ['时间未知', 'Time unknown'], ['休息', 'Rest'], ['今天', 'Today'], ['进阶', 'Progress'], ['减载', 'Deload'], ['加量', 'Volume'],['Shift every workout into the next gear', 'Shift every workout into the next gear'], ['Loading your Hevy data…', 'Loading your Hevy data…'], ['Your training, shifted up a gear today.', 'Your training, shifted up a gear today.'], ['Connect Hevy to see your real routines and workout history, then write Progress, Deload or Volume shifts back to Hevy in one click. New account? Generate demo routines in one click and try the full flow right away.', 'Connect Hevy to see your real routines and workout history, then write Progress, Deload or Volume shifts back to Hevy in one click. New account? Generate demo routines in one click and try the full flow right away.'], ['Workouts this week', 'Workouts this week'], ['Green means a workout is logged. Tap any day to preview moving the current routine to that day locally (nothing is written back to Hevy).', 'Green means a workout is logged. Tap any day to preview moving the current routine to that day locally (nothing is written back to Hevy).'], ['My routines', 'My routines'], ['Select a routine or workout on the left to see its exercises and sets.', 'Select a routine or workout on the left to see its exercises and sets.'], ['Empty account? Generate two demo routines first. With routines in place, choose Progress (add weight), Deload (-10%) or Volume (+1 set per exercise); after you confirm, GymShift updates the routine in Hevy and verifies by reading it back.', 'Empty account? Generate two demo routines first. With routines in place, choose Progress (add weight), Deload (-10%) or Volume (+1 set per exercise); after you confirm, GymShift updates the routine in Hevy and verifies by reading it back.'], ['GymShift · Reads and writes Hevy data · Every write-back needs your confirmation · Sandbox sample shown when not connected', 'GymShift · Reads and writes Hevy data · Every write-back needs your confirmation · Sandbox sample shown when not connected'], ['来自 Hevy routines（真实数据），点选查看动作与计划组数。', 'From your Hevy routines (live data). Tap one to see its exercises and planned sets.'], ['来自 Hevy workouts 最近 10 条（真实数据）。', 'Your 10 most recent Hevy workouts (live data).'], ['暂无Recent workouts。', 'No recent workouts yet.'], ['今天练什么？', 'what are we training today?'], ['Refresh data', 'Refresh data'], ['数据更新于', 'Data updated'], ['计划组数', 'planned sets'], ['点选', 'Tap '], ['动作', 'exercises '], ['选择', 'Select '], ['真实', 'live '], ['绿色', 'Green '], ['表示', 'means '], ['任意', 'any '], ['一天', 'day '], ['做', 'to '], ['我', 'My '], ['侧', 'side '], ['空账号', 'Empty account '], ['生成', 'generate '], ['两套', 'two '], ['确认', 'confirm '], ['直接', 'directly '], ['更新', 'update '], ['回读', 'read back '], ['校验', 'verify'], ['读写', 'read/write '], ['均需', 'all need '], ['未连接', 'not connected '], ['使用', 'use '], ['把', ''], ['换挡', 'shift '], ['推进', 'forward'], ['正在', ''], ['读取', 'loading '], ['时', 'when '], ['你', 'you '], ['本', 'this '], ['周', 'week '], ['今', 'today '], ['天', 'day '], ['一', 'one '], ['键', 'click '], ['马上', 'right away '], ['体验', 'try '], ['完整', 'full '], ['流程', 'flow'], ['套', 'set '], ['并', 'and '], ['加', 'add '], ['重', 'weight'], ['减', 'reduce '], ['载', 'load'], ['进', 'progress '], ['阶', 'step'], ['量', 'volume'], ['写', 'write '], ['回', 'back '], ['连', 'connect '], ['接', ''], ['断', 'disconnect '], ['开', ''], ['登', 'sign '], ['录', 'in '], ['授', 'author'], ['权', 'ization '], ['账', 'account '], ['号', ''], ['课', 'routine '], ['表', ''], ['训', 'workout '], ['练', ''], ['记', 'record '], ['动', 'move '], ['作', ''], ['组', 'sets '], ['容', 'volume '], ['节', 'rhythm '], ['奏', ''], ['概', 'overview '], ['览', ''], ['状', 'status '], ['态', ''], ['检', 'check '], ['查', ''], ['加', 'add '], ['载', 'load'], ['暂', 'for now '], ['未', 'not '], ['知', 'known'], ['间', 'time '], ['明', 'detail '], ['细', ''], ['这', 'this '], ['条', ''], ['详', 'detail '], ['情', ''], ['左', 'left '], ['右', 'right '], ['上', 'up '], ['下', 'down '], ['每', 'each '], ['个', ''], ['次', 'reps'], ['秒', 's'],['Read-only access to your Hevy routines and workouts: view routines, recent workouts and volume. Nothing is written back to Hevy in this mode.', 'Read-only access to your Hevy routines and workouts: view routines, recent workouts and volume. Nothing is written back to Hevy in this mode.'], ['示例课表兜底', 'Demo routines for now'], ['在 Hevy 创建 routines 后刷新即可替换为真实课表', 'create routines in Hevy and refresh to replace them with your real routines'], ['示例训练记录', 'Sample workouts'], ['Connect Hevy 后自动替换为你的', 'connect Hevy to replace them with your'], ['尚未Connect Hevy，或登录已过期。', 'Hevy is not connected yet, or your session expired.'], ['当前显示 Sandbox 示例', 'Showing the Sandbox sample for now'], ['部分 Hevy 数据读取失败', 'Some Hevy data failed to load'], ['已显示成功读取的部分', 'showing the parts that loaded'], ['Hevy 中暂未读取到 routines', 'No routines found in Hevy yet'], ['已保留 Sandbox 课表兜底', 'keeping the Sandbox routines for now'], ['Recent workouts仍为真实数据', 'recent workouts are still live data'], ['接口异常 · Sandbox 示例', 'API error · Sandbox sample'], ['读取 Hevy 数据失败，当前自动切换为 Sandbox 示例，不影响浏览界面。稍后可点击「Refresh data」重试。', 'Failed to load Hevy data, so the Sandbox sample is shown instead. You can keep browsing, then click “Refresh data” to retry.'], ['授权校验失败（state 不匹配），请重新连接。', 'Authorization check failed (state mismatch). Please connect again.'], ['连接失败：', 'Connection failed: '], ['请求失败（', 'Request failed ('], ['Hevy 授权缺少写权限（modify-routine）。请断开后重新连接并同意授权。', 'Your Hevy authorization is missing write permission (modify-routine). Disconnect, reconnect and approve the permission.'], ['尚未Connect Hevy，请先点击右上角「Connect Hevy」。', 'Hevy is not connected yet. Click “Connect Hevy” at the top right first.'], ['先Connect Hevy，再生成示例课表', 'Connect Hevy first, then generate demo routines'], ['补一套 GymShift 示例课表', 'Add the GymShift demo routines'], ['一键在你的 Hevy 账号创建', 'Create in your Hevy account in one click: '], ['含动作、组数、重量与休息时间。', 'with exercises, sets, weights and rest times.'], ['重复点击不会重复创建。', 'Clicking again will not create duplicates.'], ['本地预览：', 'Local preview: '], ['已连接', 'Connected'], ['数据', 'data'], ['刷新', 'Refresh '], ['登录', 'sign-in '], ['过期', 'expired'], ['兜底', 'for now'], ['替换', 'replace'], ['自动', 'automatically '], ['当前', 'current '], ['显示', 'showing '], ['点击', 'click '], ['右上角', 'top right '], ['请先', 'please first '], ['请', 'please '], ['重新', 'again '], ['失败', 'failed'], ['成功', 'successfully '], ['部分', 'part '], ['保留', 'keeping '], ['仍为', 'is still '], ['不影响', 'does not affect '], ['浏览界面', 'browsing'], ['稍后', 'later '], ['重试', 'retry'], ['缺少', 'missing '], ['写权限', 'write permission'], ['断开后', 'after disconnecting '], ['同意授权', 'approve the authorization'], ['为空账号', 'for an empty account'], ['创建', 'create '], ['重量', 'weights'], ['休息时间', 'rest times'], ['重复', 'again '], ['不会', 'will not '], ['本地', 'local '], ['预览', 'preview'], ['换课', 'routine move '], ['放到', 'move to '], ['该日', 'that day'], ['已把', 'moved '], ['只读', 'read-only'], ['接入', 'access '], ['查看', 'view '], ['修改', 'change '], ['任何', 'any '], ['即可', 'to '], ['后', 'after '], ['前', 'before '], ['中', 'in '], ['里', 'in '], ['的', ''], ['了', ''], ['是', 'is '], ['有', 'has '], ['无', 'no '], ['含', 'with '], ['可', 'can '], ['为', 'for '], ['与', 'and '], ['或', 'or '], ['再', 'then '], ['先', 'first '], ['上', 'up '], ['下', 'down '], ['左', 'left '], ['右', 'right '], ['每', 'each '], ['个', ''], ['条', ''], ['次', 'reps'], ['秒', 's'],['Select a routine or workout on the left to see its exercises and sets.', 'Select a routine or workout on the left to see its exercises and sets.'], ['来自 Hevy routines（真实数据），点选查看动作与计划组数。', 'From your Hevy routines (live data). Tap one to see its exercises and planned sets.'], ['Workouts this week', 'Workouts this week'], ['Refresh data', 'Refresh data'], ['Loading your Hevy data…', 'Loading your Hevy data…'], ['计划组数', 'planned sets'], ['组数', 'sets'],['今天练什么？', 'what are we training today?'], ['今天练什么?', 'what are we training today?'], ['来自 Hevy routines（真实数据），点选查看动作与计划组数。', 'From your Hevy routines (live data). Tap one to see its exercises and planned sets.'], ['来自 Hevy routines (真实数据), 点选查看动作与计划组数.', 'From your Hevy routines (live data). Tap one to see its exercises and planned sets.'], ['来自 Hevy workouts 最近 10 条（真实数据）。', 'Your 10 most recent Hevy workouts (live data).'], ['来自 Hevy workouts 最近 10 条 (真实数据).', 'Your 10 most recent Hevy workouts (live data).'], ['暂无Recent workouts。', 'No recent workouts yet.'], ['暂无Recent workouts.', 'No recent workouts yet.'], ['加量：每动作 +1 组', 'Volume: +1 set per exercise'], ['Loading routines…', 'Loading routines…'], ['Loading workouts…', 'Loading workouts…'], ['Select a routine or workout on the left to see its exercises and sets.', 'Select a routine or workout on the left to see its exercises and sets.'], ['来自', 'From '], ['点选查看动作与计划', 'Tap to see exercises and planned '], ['最近', 'Recent '], ['条', ''], ['暂无', 'No '], ['练什么', 'what are we training'],     ['已Write back to Hevy：「', 'Wrote back to Hevy: “'],     ['」，并已回读校验。', '”, verified by reading back from Hevy.'],     ['写回失败：', 'Write-back failed: '],     ['Shift every workout into the next gear', 'Shift every workout into the next gear'],     ['Loading your Hevy data…', 'Loading your Hevy data…'],     ['Your training, shifted up a gear today.', 'Your training, shifted up a gear today.'],     ['Connect Hevy to see your real routines and workout history, then write Progress, Deload or Volume shifts back to Hevy in one click. New account? Generate demo routines in one click and try the full flow right away.', 'Connect Hevy to see your real routines and workout history, then write Progress, Deload or Volume shifts back to Hevy in one click. New account? Generate demo routines in one click and try the full flow right away.'],     ['Routines', 'Routines'],     ['Workouts this week', 'Workouts this week'],     ['Workouts logged', 'Workouts logged'],     ['Recent workouts容量', 'Recent volume'],     ['Weekly rhythm', 'Weekly rhythm'],     ['Green means a workout is logged. Tap any day to preview moving the current routine to that day locally (nothing is written back to Hevy).', 'Green means a workout is logged. Tap any day to preview moving the current routine to that day locally (nothing is written back to Hevy).'],     ['今天', 'Today'],     ['My routines', 'My routines'],     ['Hevy 真实数据', 'Live Hevy data'],     ['来自 Hevy routines（真实数据），点选查看动作与计划组数。', 'From your Hevy routines (live data). Tap one to see its exercises and planned sets.'],     ['计划容量', 'Planned volume'],     ['Recent workouts', 'Recent workouts'],     ['来自 Hevy workouts 最近 10 条（真实数据）。', 'Your 10 most recent Hevy workouts (live data).'],     ['暂无Recent workouts。', 'No recent workouts yet.'],     ['Routine details', 'Routine details'],     ['选择左侧任意课表，查看动作、组数、重量与次数。', 'Select any routine on the left to see its exercises, sets, weights and reps.'],     ['休息', 'Rest'],     ['Empty account? Generate two demo routines first. With routines in place, choose Progress (add weight), Deload (-10%) or Volume (+1 set per exercise); after you confirm, GymShift updates the routine in Hevy and verifies by reading it back.', 'Empty account? Generate two demo routines first. With routines in place, choose Progress (add weight), Deload (-10%) or Volume (+1 set per exercise); after you confirm, GymShift updates the routine in Hevy and verifies by reading it back.'],     ['Write back to Hevy', 'Write back to Hevy'],     ['GymShift · Reads and writes Hevy data · Every write-back needs your confirmation · Sandbox sample shown when not connected', 'GymShift · Reads and writes Hevy data · Every write-back needs your confirmation · Sandbox sample shown when not connected'],     ['数据更新于', 'Data updated'],     ['Checking your Hevy connection…', 'Checking your Hevy connection…'],     ['先Connect Hevy，或生成示例课表体验写回流程。', 'Connect Hevy first, or generate demo routines to try the write-back flow.'],     ['一键生成示例课表', 'Generate demo routines in one click'],     ['生成示例课表到 Hevy', 'Generate demo routines in Hevy'],     ['生成示例课表', 'Generate demo routines'],     ['Hevy 里还没有课表', 'No routines in Hevy yet'],     ['一键在你的 Hevy 账号创建两套示例课表', 'Create two demo routines in your Hevy account in one click'],     ['已创建并写入 Hevy：', 'Created in Hevy: '],     ['示例课表已存在，未重复创建。', 'Demo routines already exist — not created again.'],     ['示例课表兜底（未连接或暂无真实课表）', 'Demo routines (not connected, or no live routines yet)'],     ['示例训练记录（未连接时预览）', 'Sample workouts (preview while not connected)'],     ['未Connect Hevy · Sandbox 示例', 'Hevy not connected · Sandbox sample'],     ['尚未Connect Hevy。点击右上角连接后，这里会换成你的真实课表与训练。', 'Hevy is not connected yet. Use the Connect button at the top right and this will switch to your real routines and workouts.'],     ['接口异常（', 'API error ('],     ['读取 Hevy 数据失败：', 'Failed to load Hevy data: '],     ['你取消了 Hevy 授权，未连接。', 'You cancelled the Hevy authorization, so nothing was connected.'],     ['授权校验失败，请重新连接。', 'Authorization check failed. Please connect again.'],     ['部分 Hevy 数据读取失败，显示可用部分。', 'Some Hevy data failed to load; showing what is available.'],     ['Hevy 已连接 · 真实数据', 'Hevy connected · Live data'],     ['Hevy 已连接 · 暂无课表', 'Hevy connected · No routines yet'],     ['Hevy 中暂未读取到课表，可用写回面板一键生成示例课表。', 'No routines found in Hevy yet. Use the write-back panel to generate demo routines in one click.'],     ['，今天练什么？', ', what are we training today?'],     ['本地预览：已把「', 'Local preview: moved “'],     ['」放到', '” to'],     ['（不Write back to Hevy）', ' (not written back to Hevy)'],     ['这条记录没有动作明细。', 'This workout has no exercise details.'],     ['暂无可显示的详情。', 'No details to show yet.'],     ['暂无课表。', 'No routines yet.'],     ['暂无训练。', 'No workouts yet.'],     ['时间未知', 'Time unknown'],     ['推力日 · Push', 'Push day'],     ['拉力日 · Pull', 'Pull day'],     ['腿部日 · Legs', 'Leg day'],     ['杠铃卧推', 'Bench Press (Barbell)'],     ['哑铃肩推', 'Shoulder Press (Dumbbell)'],     ['绳索飞鸟', 'Cable Fly'],     ['三头下压', 'Triceps Pushdown'],     ['坐姿绳索划船', 'Seated Cable Row'],     ['杠铃深蹲', 'Squat (Barbell)'],     ['腿弯举', 'Leg Curl'],     ['真实数据', 'Live data'],     ['训练记录', 'workout history'],     ['每动作', 'per exercise'],     ['加重', 'add weight'],     ['容量', 'Volume'],     ['示例', 'Sample'],     [' 次', ' reps'],     ['秒', 's'],
+  var pairs = [['Hevy connected · Live data', 'Hevy connected · Live data'], ['Hevy connected · No routines yet', 'Hevy connected · No routines yet'], ['live data', 'Live data'], ['Planned volume', 'Planned volume'], ['周一', 'Mon'], ['周二', 'Tue'], ['周三', 'Wed'], ['周四', 'Thu'], ['周五', 'Fri'], ['周六', 'Sat'], ['周日', 'Sun'], ['累计', 'Total '], ['近期', 'Recent '], ['看', 'view '], ['已连接', 'Connected'], ['Volume', 'volume'], ['计划', 'Planned '], ['期', ''], ['近', 'Recent '], ['累', 'Total '], ['计', ''],['Training overview', 'Training overview'], ['Routines', 'Routines'], ['Workouts logged', 'Workouts logged'], ['Recent workoutsVolume', 'Recent volume'], ['Weekly rhythm', 'Weekly rhythm'], ['Recent workouts', 'Recent workouts'], ['Routine details', 'Routine details'], ['Write back to Hevy', 'Write back to Hevy'], ['Connect Hevy', 'Connect Hevy'], ['正在加载', 'Loading'], ['Checking your Hevy connection…', 'Checking your Hevy connection…'], ['Disconnect', 'Disconnect'], ['已Connect Hevy 账号：', 'Connected Hevy account: '], ['未Connect Hevy 账号，下方为沙盒预览。', 'Hevy account not connected — sandbox preview below.'], ['Choose a shift', 'Choose a shift'], ['Progress: add weight', 'Progress: add weight'], ['Deload: -10%', 'Deload: -10%'], ['Volume: +1 set per exercise', 'Volume: +1 set per exercise'], ['Click again to confirm write-back', 'Click again to confirm write-back'], ['再次点击确认断开', 'Click again to confirm disconnect'], ['Click again to confirm creation', 'Click again to confirm creation'], ['Writing back…', 'Writing back…'], ['正在断开…', 'Disconnecting…'], ['Creating…', 'Creating…'], ['已Disconnect。', 'Disconnected.'], ['Untitled routine', 'Untitled routine'], ['未命名训练', 'Untitled workout'], ['No workouts yet记录。', 'No workouts yet.'], ['No routines yet。', 'No routines yet.'], ['Time unknown', 'Time unknown'], ['Rest', 'Rest'], ['今天', 'Today'], ['进阶', 'Progress'], ['减载', 'Deload'], ['加量', 'Volume'],['Shift every workout into the next gear', 'Shift every workout into the next gear'], ['Loading your Hevy data…', 'Loading your Hevy data…'], ['Your training, shifted up a gear today.', 'Your training, shifted up a gear today.'], ['Connect Hevy to see your real routines and workout history, then write Progress, Deload or Volume shifts back to Hevy in one click. New account? Generate demo routines in one click and try the full flow right away.', 'Connect Hevy to see your real routines and workout history, then write Progress, Deload or Volume shifts back to Hevy in one click. New account? Generate demo routines in one click and try the full flow right away.'], ['Workouts this week', 'Workouts this week'], ['Green means a workout is logged. Tap any day to preview moving the current routine to that day locally (nothing is written back to Hevy).', 'Green means a workout is logged. Tap any day to preview moving the current routine to that day locally (nothing is written back to Hevy).'], ['My routines', 'My routines'], ['Select a routine or workout on the left to see its exercises and sets.', 'Select a routine or workout on the left to see its exercises and sets.'], ['Empty account? Generate two demo routines first. With routines in place, choose Progress (add weight), Deload (-10%) or Volume (+1 set per exercise); after you confirm, GymShift updates the routine in Hevy and verifies by reading it back.', 'Empty account? Generate two demo routines first. With routines in place, choose Progress (add weight), Deload (-10%) or Volume (+1 set per exercise); after you confirm, GymShift updates the routine in Hevy and verifies by reading it back.'], ['GymShift · Reads and writes Hevy data · Every write-back needs your confirmation · Sandbox sample shown when not connected', 'GymShift · Reads and writes Hevy data · Every write-back needs your confirmation · Sandbox sample shown when not connected'], ['来自 Hevy routines（live data），点选查看动作与计划组数。', 'From your Hevy routines (live data). Tap one to see its exercises and planned sets.'], ['来自 Hevy workouts 最近 10 条（live data）。', 'Your 10 most recent Hevy workouts (live data).'], ['暂无Recent workouts。', 'No recent workouts yet.'], ['what are we training today?', 'what are we training today?'], ['Refresh data', 'Refresh data'], ['Data updated', 'Data updated'], ['计划组数', 'planned sets'], ['点选', 'Tap '], ['动作', 'exercises '], ['选择', 'Select '], ['真实', 'live '], ['绿色', 'Green '], ['表示', 'means '], ['任意', 'any '], ['一天', 'day '], ['做', 'to '], ['我', 'My '], ['侧', 'side '], ['空账号', 'Empty account '], ['生成', 'generate '], ['两套', 'two '], ['确认', 'confirm '], ['直接', 'directly '], ['更新', 'update '], ['回读', 'read back '], ['校验', 'verify'], ['读写', 'read/write '], ['均需', 'all need '], ['未连接', 'not connected '], ['使用', 'use '], ['把', ''], ['换挡', 'shift '], ['推进', 'forward'], ['正在', ''], ['读取', 'loading '], ['时', 'when '], ['你', 'you '], ['本', 'this '], ['周', 'week '], ['今', 'today '], ['天', 'day '], ['一', 'one '], ['键', 'click '], ['马上', 'right away '], ['体验', 'try '], ['完整', 'full '], ['流程', 'flow'], ['套', 'set '], ['并', 'and '], ['加', 'add '], ['重', 'weight'], ['减', 'reduce '], ['载', 'load'], ['进', 'progress '], ['阶', 'step'], ['量', 'volume'], ['写', 'write '], ['回', 'back '], ['连', 'connect '], ['接', ''], ['断', 'disconnect '], ['开', ''], ['登', 'sign '], ['录', 'in '], ['授', 'author'], ['权', 'ization '], ['账', 'account '], ['号', ''], ['课', 'routine '], ['表', ''], ['训', 'workout '], ['练', ''], ['记', 'record '], ['动', 'move '], ['作', ''], ['组', 'sets '], ['容', 'volume '], ['节', 'rhythm '], ['奏', ''], ['概', 'overview '], ['览', ''], ['状', 'status '], ['态', ''], ['检', 'check '], ['查', ''], ['加', 'add '], ['载', 'load'], ['暂', 'for now '], ['未', 'not '], ['知', 'known'], ['间', 'time '], ['明', 'detail '], ['细', ''], ['这', 'this '], ['条', ''], ['详', 'detail '], ['情', ''], ['左', 'left '], ['右', 'right '], ['上', 'up '], ['下', 'down '], ['每', 'each '], ['个', ''], ['次', 'reps'], ['秒', 's'],['Read-only access to your Hevy routines and workouts: view routines, recent workouts and volume. Nothing is written back to Hevy in this mode.', 'Read-only access to your Hevy routines and workouts: view routines, recent workouts and volume. Nothing is written back to Hevy in this mode.'], ['示例课表兜底', 'Demo routines for now'], ['在 Hevy 创建 routines 后刷新即可替换为真实课表', 'create routines in Hevy and refresh to replace them with your real routines'], ['示例训练记录', 'Sample workouts'], ['Connect Hevy to replace them with your', 'connect Hevy to replace them with your'], ['尚未Connect Hevy，或登录已过期。', 'Hevy is not connected yet, or your session expired.'], ['当前显示 Sandbox 示例', 'Showing the Sandbox sample for now'], ['部分 Hevy 数据读取失败', 'Some Hevy data failed to load'], ['已显示成功读取的部分', 'showing the parts that loaded'], ['Hevy 中暂未读取到 routines', 'No routines found in Hevy yet'], ['已保留 Sandbox 课表兜底', 'keeping the Sandbox routines for now'], ['Recent workouts仍为live data', 'recent workouts are still live data'], ['API error · Sandbox sample', 'API error · Sandbox sample'], ['Failed to load Hevy data, so the Sandbox sample is shown instead. You can keep browsing, then click “Refresh data” to retry.', 'Failed to load Hevy data, so the Sandbox sample is shown instead. You can keep browsing, then click “Refresh data” to retry.'], ['Authorization check failed (state mismatch). Please connect again.', 'Authorization check failed (state mismatch). Please connect again.'], ['Connection failed: ', 'Connection failed: '], ['Request failed (', 'Request failed ('], ['Your Hevy authorization is missing write permission (modify-routine). Disconnect, reconnect and approve the permission.', 'Your Hevy authorization is missing write permission (modify-routine). Disconnect, reconnect and approve the permission.'], ['Hevy is not connected yet. Click “Connect Hevy” at the top right first.', 'Hevy is not connected yet. Click “Connect Hevy” at the top right first.'], ['Connect Hevy first, then generate demo routines', 'Connect Hevy first, then generate demo routines'], ['Add the GymShift demo routines', 'Add the GymShift demo routines'], ['一键在你的 Hevy 账号创建', 'Create in your Hevy account in one click: '], ['含动作、组数、重量与Rest时间。', 'with exercises, sets, weights and rest times.'], ['重复点击不会重复创建。', 'Clicking again will not create duplicates.'], ['Local preview: ', 'Local preview: '], ['已连接', 'Connected'], ['数据', 'data'], ['刷新', 'Refresh '], ['登录', 'sign-in '], ['过期', 'expired'], ['兜底', 'for now'], ['替换', 'replace'], ['自动', 'automatically '], ['当前', 'current '], ['显示', 'showing '], ['点击', 'click '], ['右上角', 'top right '], ['请先', 'please first '], ['请', 'please '], ['重新', 'again '], ['失败', 'failed'], ['成功', 'successfully '], ['部分', 'part '], ['保留', 'keeping '], ['仍为', 'is still '], ['不影响', 'does not affect '], ['浏览界面', 'browsing'], ['稍后', 'later '], ['重试', 'retry'], ['缺少', 'missing '], ['写权限', 'write permission'], ['断开后', 'after disconnecting '], ['同意授权', 'approve the authorization'], ['为空账号', 'for an empty account'], ['创建', 'create '], ['重量', 'weights'], ['Rest时间', 'rest times'], ['重复', 'again '], ['不会', 'will not '], ['本地', 'local '], ['预览', 'preview'], ['换课', 'routine move '], ['放到', 'move to '], ['该日', 'that day'], ['已把', 'moved '], ['只读', 'read-only'], ['接入', 'access '], ['查看', 'view '], ['修改', 'change '], ['任何', 'any '], ['即可', 'to '], ['后', 'after '], ['前', 'before '], ['中', 'in '], ['里', 'in '], ['的', ''], ['了', ''], ['是', 'is '], ['有', 'has '], ['无', 'no '], ['含', 'with '], ['可', 'can '], ['为', 'for '], ['与', 'and '], ['或', 'or '], ['再', 'then '], ['先', 'first '], ['上', 'up '], ['下', 'down '], ['左', 'left '], ['右', 'right '], ['每', 'each '], ['个', ''], ['条', ''], ['次', 'reps'], ['秒', 's'],['Select a routine or workout on the left to see its exercises and sets.', 'Select a routine or workout on the left to see its exercises and sets.'], ['来自 Hevy routines（live data），点选查看动作与计划组数。', 'From your Hevy routines (live data). Tap one to see its exercises and planned sets.'], ['Workouts this week', 'Workouts this week'], ['Refresh data', 'Refresh data'], ['Loading your Hevy data…', 'Loading your Hevy data…'], ['计划组数', 'planned sets'], ['组数', 'sets'],['what are we training today?', 'what are we training today?'], ['what are we training today?', 'what are we training today?'], ['来自 Hevy routines（live data），点选查看动作与计划组数。', 'From your Hevy routines (live data). Tap one to see its exercises and planned sets.'], ['来自 Hevy routines (live data), 点选查看动作与计划组数.', 'From your Hevy routines (live data). Tap one to see its exercises and planned sets.'], ['来自 Hevy workouts 最近 10 条（live data）。', 'Your 10 most recent Hevy workouts (live data).'], ['来自 Hevy workouts 最近 10 条 (live data).', 'Your 10 most recent Hevy workouts (live data).'], ['暂无Recent workouts。', 'No recent workouts yet.'], ['暂无Recent workouts.', 'No recent workouts yet.'], ['Volume: +1 set per exercise', 'Volume: +1 set per exercise'], ['Loading routines…', 'Loading routines…'], ['Loading workouts…', 'Loading workouts…'], ['Select a routine or workout on the left to see its exercises and sets.', 'Select a routine or workout on the left to see its exercises and sets.'], ['来自', 'From '], ['点选查看动作与计划', 'Tap to see exercises and planned '], ['最近', 'Recent '], ['条', ''], ['暂无', 'No '], ['练什么', 'what are we training'],     ['Wrote back to Hevy: “', 'Wrote back to Hevy: “'],     ['」, verified by reading back from Hevy.', '”, verified by reading back from Hevy.'],     ['Write-back failed: ', 'Write-back failed: '],     ['Shift every workout into the next gear', 'Shift every workout into the next gear'],     ['Loading your Hevy data…', 'Loading your Hevy data…'],     ['Your training, shifted up a gear today.', 'Your training, shifted up a gear today.'],     ['Connect Hevy to see your real routines and workout history, then write Progress, Deload or Volume shifts back to Hevy in one click. New account? Generate demo routines in one click and try the full flow right away.', 'Connect Hevy to see your real routines and workout history, then write Progress, Deload or Volume shifts back to Hevy in one click. New account? Generate demo routines in one click and try the full flow right away.'],     ['Routines', 'Routines'],     ['Workouts this week', 'Workouts this week'],     ['Workouts logged', 'Workouts logged'],     ['Recent workoutsVolume', 'Recent volume'],     ['Weekly rhythm', 'Weekly rhythm'],     ['Green means a workout is logged. Tap any day to preview moving the current routine to that day locally (nothing is written back to Hevy).', 'Green means a workout is logged. Tap any day to preview moving the current routine to that day locally (nothing is written back to Hevy).'],     ['今天', 'Today'],     ['My routines', 'My routines'],     ['Live Hevy data', 'Live Hevy data'],     ['来自 Hevy routines（live data），点选查看动作与计划组数。', 'From your Hevy routines (live data). Tap one to see its exercises and planned sets.'],     ['Planned volume', 'Planned volume'],     ['Recent workouts', 'Recent workouts'],     ['来自 Hevy workouts 最近 10 条（live data）。', 'Your 10 most recent Hevy workouts (live data).'],     ['暂无Recent workouts。', 'No recent workouts yet.'],     ['Routine details', 'Routine details'],     ['选择左侧任意课表，查看动作、组数、重量与次数。', 'Select any routine on the left to see its exercises, sets, weights and reps.'],     ['Rest', 'Rest'],     ['Empty account? Generate two demo routines first. With routines in place, choose Progress (add weight), Deload (-10%) or Volume (+1 set per exercise); after you confirm, GymShift updates the routine in Hevy and verifies by reading it back.', 'Empty account? Generate two demo routines first. With routines in place, choose Progress (add weight), Deload (-10%) or Volume (+1 set per exercise); after you confirm, GymShift updates the routine in Hevy and verifies by reading it back.'],     ['Write back to Hevy', 'Write back to Hevy'],     ['GymShift · Reads and writes Hevy data · Every write-back needs your confirmation · Sandbox sample shown when not connected', 'GymShift · Reads and writes Hevy data · Every write-back needs your confirmation · Sandbox sample shown when not connected'],     ['Data updated', 'Data updated'],     ['Checking your Hevy connection…', 'Checking your Hevy connection…'],     ['先Connect Hevy，或生成示例课表体验写回流程。', 'Connect Hevy first, or generate demo routines to try the write-back flow.'],     ['一键生成示例课表', 'Generate demo routines in one click'],     ['Generate demo routines in Hevy', 'Generate demo routines in Hevy'],     ['生成示例课表', 'Generate demo routines'],     ['No routines in Hevy yet', 'No routines in Hevy yet'],     ['一键在你的 Hevy 账号创建两套示例课表', 'Create two demo routines in your Hevy account in one click'],     ['Created in Hevy: ', 'Created in Hevy: '],     ['Demo routines already exist — not created again.', 'Demo routines already exist — not created again.'],     ['示例课表兜底（未连接或暂无真实课表）', 'Demo routines (not connected, or no live routines yet)'],     ['示例训练记录（未连接时预览）', 'Sample workouts (preview while not connected)'],     ['Hevy not connected · Sandbox sample', 'Hevy not connected · Sandbox sample'],     ['尚未Connect Hevy。点击右上角连接后，这里会换成你的真实课表与训练。', 'Hevy is not connected yet. Use the Connect button at the top right and this will switch to your real routines and workouts.'],     ['接口异常（', 'API error ('],     ['读取 Hevy 数据失败：', 'Failed to load Hevy data: '],     ['You cancelled the Hevy authorization, so nothing was connected.', 'You cancelled the Hevy authorization, so nothing was connected.'],     ['授权校验失败，请重新连接。', 'Authorization check failed. Please connect again.'],     ['部分 Hevy 数据读取失败，显示可用部分。', 'Some Hevy data failed to load; showing what is available.'],     ['Hevy connected · Live data', 'Hevy connected · Live data'],     ['Hevy connected · No routines yet', 'Hevy connected · No routines yet'],     ['Hevy 中暂未读取到课表，可用写回面板一键生成示例课表。', 'No routines found in Hevy yet. Use the write-back panel to generate demo routines in one click.'],     ['，what are we training today?', ', what are we training today?'],     ['Local preview: 已把「', 'Local preview: moved “'],     ['」放到', '” to'],     ['（不Write back to Hevy）', ' (not written back to Hevy)'],     ['This workout has no exercise details.', 'This workout has no exercise details.'],     ['No details to show yet.', 'No details to show yet.'],     ['No routines yet。', 'No routines yet.'],     ['No workouts yet。', 'No workouts yet.'],     ['Time unknown', 'Time unknown'],     ['Push day', 'Push day'],     ['Pull day', 'Pull day'],     ['Leg day', 'Leg day'],     ['Bench Press (Barbell)', 'Bench Press (Barbell)'],     ['Shoulder Press (Dumbbell)', 'Shoulder Press (Dumbbell)'],     ['绳索飞鸟', 'Cable Fly'],     ['三头下压', 'Triceps Pushdown'],     ['坐姿绳索划船', 'Seated Cable Row'],     ['杠铃Squat', 'Squat (Barbell)'],     ['腿弯举', 'Leg Curl'],     ['live data', 'Live data'],     ['训练记录', 'workout history'],     ['每动作', 'per exercise'],     ['加重', 'add weight'],     ['Volume', 'Volume'],     ['示例', 'Sample'],     [' 次', ' reps'],     ['秒', 's'],
     ['把 Hevy 里的训练，换挡到下一阶。', 'Shift your Hevy training into the next gear.'],
     ['Connect Hevy 后，GymShift 会读取你的课表与训练记录，给出进阶、减载与加量建议，并把你确认的调整Write back to Hevy。', 'Connect Hevy and GymShift reads your routines and workouts, suggests Progress, Deload and Volume shifts, and writes the changes you confirm back to Hevy.'],
     ['正在检查连接状态…', 'Checking your connection…'],
     ['Connect Hevy 账号', 'Connect your Hevy account'],
     ['授权后 GymShift 只能访问你同意的 Hevy 数据，可随时在下方Disconnect。', 'After you authorize, GymShift can only access the Hevy data you approve. You can disconnect below at any time.'],
     ['数据沙盒：离线预览', 'Data sandbox: offline preview'],
-    ['先看效果，不连账号。下面是一份示例周计划与 4 周训练量趋势，Connect Hevy 后会换成你的真实数据。', 'Preview first, no account needed. Below is a sample weekly plan and a 4-week training volume trend; connect Hevy to replace it with your real data.'],
+    ['先看效果，不连账号。下面是一份示例周计划与 4 周训练量趋势，Connect Hevy 后会换成你的live data。', 'Preview first, no account needed. Below is a sample weekly plan and a 4-week training volume trend; connect Hevy to replace it with your real data.'],
     ['演示课表只会创建到你自己的 Hevy 账号，创建前需连接并再次点击确认。', 'Demo routines are created only in your own Hevy account. Connect first, then click again to confirm.'],
     ['创建演示课表', 'Create demo routines'],
     ['一键创建到 Hevy', 'Create in Hevy in one click'],
     ['示例周计划', 'Sample weekly plan'],
     ['最近 4 周训练量', 'Training volume, last 4 weeks'],
     ['进阶规则（预览）', 'Progression rules (preview)'],
-    ['进阶：上次每个动作都完成目标次数后，重量 +2.5kg（或 +2.5%），次数保持不变。', 'Progress: after you hit the target reps on every set last time, add 2.5 kg (or 2.5%); reps stay the same.'],
+    ['进阶：上次每exercises都完成目标次数后，重量 +2.5kg（或 +2.5%），次数保持不变。', 'Progress: after you hit the target reps on every set last time, add 2.5 kg (or 2.5%); reps stay the same.'],
     ['减载：连续两周训练量下降或主观疲劳高时，重量 -10%，组数不变，帮助恢复。', 'Deload: when volume drops two weeks in a row or fatigue feels high, cut weight by 10% and keep sets the same to help recovery.'],
     ['加量：平台期时每动作 +1 组，重量与次数不变，先堆训练量再加重。', 'Volume: during a plateau, add 1 set per exercise and keep weight and reps the same — build volume before adding load.'],
     ['提示：写回前 GymShift 会回读 Hevy 校验，只改你确认的课表，不删除任何训练记录。', 'Note: before writing back, GymShift reads Hevy again to verify. It only changes routines you confirm and never deletes workout history.'],
@@ -423,7 +423,7 @@ load();
     ['正在从 Hevy 读取你的训练数据…', 'Reading your training data from Hevy…'],
     ['Refresh data', 'Refresh data'],
     ['换挡Write back to Hevy', 'Shift and write back to Hevy'],
-    ['选择课表与换挡方式，两次点击确认后Write back to Hevy，并回读校验。进阶：每组 +2.5kg（或 +2.5%）；减载：-10%；加量：每动作 +1 组。', 'Choose a routine and a shift, click twice to confirm, and GymShift writes it back to Hevy and verifies by reading it back. Progress: +2.5 kg (or +2.5%) per set; Deload: -10%; Volume: +1 set per exercise.'],
+    ['选择课表与换挡方式，两次点击确认后Write back to Hevy，并回读校验。进阶：每组 +2.5kg（或 +2.5%）；Deload: -10%；Volume: +1 set per exercise。', 'Choose a routine and a shift, click twice to confirm, and GymShift writes it back to Hevy and verifies by reading it back. Progress: +2.5 kg (or +2.5%) per set; Deload: -10%; Volume: +1 set per exercise.'],
     ['正在读取课表…', 'Loading routines…'],
     ['GymShift 是独立的第三方工具，与 Hevy 官方无隶属关系。数据通过 Hevy 官方 OAuth 接口读取，你可随时Disconnect。', 'GymShift is an independent third-party tool and is not affiliated with Hevy. Data is read through the official Hevy OAuth API, and you can disconnect at any time.'],
     ['非 Hevy 官方产品', 'Not an official Hevy product'],
@@ -432,38 +432,38 @@ load();
     ['连接状态检查失败，请刷新重试。', 'Connection check failed. Please refresh and try again.'],
     ['演示课表已创建到你的 Hevy 账号，正在刷新…', 'Demo routines created in your Hevy account. Refreshing…'],
     ['演示课表已存在，无需重复创建。', 'Demo routines already exist — no need to create them again.'],
-    ['创建失败：', 'Create failed: '],
-    ['再次点击确认创建', 'Click again to confirm creation'],
+    ['Create failed: ', 'Create failed: '],
+    ['Click again to confirm creation', 'Click again to confirm creation'],
     ['再次点击确认断开', 'Click again to confirm disconnect'],
-    ['再次点击确认写回', 'Click again to confirm write-back'],
+    ['Click again to confirm write-back', 'Click again to confirm write-back'],
     ['已Disconnect。', 'Disconnected.'],
     ['断开失败：', 'Disconnect failed: '],
     ['正在断开…', 'Disconnecting…'],
-    ['正在创建…', 'Creating…'],
+    ['Creating…', 'Creating…'],
     ['连接后这里会显示你的课表、最近训练与训练量趋势。', 'Connect to see your routines, recent workouts and volume trend here.'],
     ['你的课表', 'Your routines'],
-    ['暂无课表。可用上方按钮一键创建演示课表。', 'No routines yet. Use the button above to create demo routines in one click.'],
-    ['未命名课表', 'Untitled routine'],
+    ['No routines yet。可用上方按钮一键创建演示课表。', 'No routines yet. Use the button above to create demo routines in one click.'],
+    ['Untitled routine', 'Untitled routine'],
     ['未命名训练', 'Untitled workout'],
     ['最近训练', 'Recent workouts'],
-    ['暂无训练记录。', 'No workouts yet.'],
+    ['No workouts yet记录。', 'No workouts yet.'],
     ['训练量趋势', 'Volume trend'],
     ['周训练量（kg）', 'Weekly volume (kg)'],
     ['已记录训练', 'Workouts logged'],
     ['总训练量', 'Total volume'],
     ['读取失败：', 'Load failed: '],
     ['请先Connect Hevy 账号。', 'Please connect your Hevy account first.'],
-    ['写回面板暂时无法读取连接状态，请刷新重试。', 'The write-back panel could not read your connection status. Please refresh and try again.'],
-    ['创建后这里会出现每套课表的写回控制：进阶 / 减载 / 加量。', 'After creation, write-back controls for each routine will appear here: Progress / Deload / Volume.'],
-    ['选择换挡方式', 'Choose a shift'],
-    ['进阶：加重', 'Progress: add weight'],
-    ['减载：-10%', 'Deload: -10%'],
-    ['加量：每动作 +1 组', 'Volume: +1 set per exercise'],
+    ['The write-back panel could not read your connection status. Please refresh and try again.', 'The write-back panel could not read your connection status. Please refresh and try again.'],
+    ['After creation, write-back controls for each routine will appear here: Progress / Deload / Volume.', 'After creation, write-back controls for each routine will appear here: Progress / Deload / Volume.'],
+    ['Choose a shift', 'Choose a shift'],
+    ['Progress: add weight', 'Progress: add weight'],
+    ['Deload: -10%', 'Deload: -10%'],
+    ['Volume: +1 set per exercise', 'Volume: +1 set per exercise'],
     ['Write back to Hevy', 'Write back to Hevy'],
-    ['正在写回…', 'Writing back…'],
-    ['已Write back to Hevy：「', 'Wrote back to Hevy: “'],
-    ['」，并已回读校验。', '”, verified by reading back from Hevy.'],
-    ['写回失败：', 'Write-back failed: '],
+    ['Writing back…', 'Writing back…'],
+    ['Wrote back to Hevy: “', 'Wrote back to Hevy: “'],
+    ['」, verified by reading back from Hevy.', '”, verified by reading back from Hevy.'],
+    ['Write-back failed: ', 'Write-back failed: '],
     ['更新 ', 'updated '],
     ['新增 ', 'added '],
     ['推日 A（胸/肩/三头）', 'Push A (chest / shoulders / triceps)'],
@@ -472,26 +472,26 @@ load();
     ['上肢 D（综合）', 'Upper D (full upper body)'],
     ['上斜哑铃推举', 'Incline Dumbbell Press'],
     ['哑铃卧推', 'Dumbbell Bench Press'],
-    ['罗马尼亚硬拉', 'Romanian Deadlift'],
-    ['绳索下压', 'Cable Pushdown'],
+    ['Romanian Deadlift', 'Romanian Deadlift'],
+    ['Cable Pushdown', 'Cable Pushdown'],
     ['引体向上', 'Pull-Up'],
     ['杠铃划船', 'Barbell Row'],
-    ['高位下拉', 'Lat Pulldown'],
-    ['哑铃弯举', 'Dumbbell Curl'],
-    ['坐姿划船', 'Seated Row'],
+    ['Lat Pulldown', 'Lat Pulldown'],
+    ['Dumbbell Curl', 'Dumbbell Curl'],
+    ['Seated Row', 'Seated Row'],
     ['侧平举', 'Lateral Raise'],
     ['面拉', 'Face Pull'],
     ['卧推', 'Bench Press'],
     ['肩推', 'Shoulder Press'],
-    ['深蹲', 'Squat'],
-    ['腿举', 'Leg Press'],
+    ['Squat', 'Squat'],
+    ['Leg Press', 'Leg Press'],
     ['提踵', 'Calf Raise'],
     ['周一', 'Mon'], ['周二', 'Tue'], ['周三', 'Wed'], ['周四', 'Thu'],
     ['周五', 'Fri'], ['周六', 'Sat'], ['周日', 'Sun'],
     ['Connect Hevy', 'Connect Hevy'],
     ['Disconnect', 'Disconnect'],
     ['已连接', 'Connected'],
-    ['个动作', ' exercises'],
+    ['exercises', ' exercises'],
     ['次训练', ' workouts'],
     ['训练量', 'Volume'],
     ['进阶', 'Progress'], ['减载', 'Deload'], ['加量', 'Volume'],
