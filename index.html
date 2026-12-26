@@ -263,12 +263,12 @@ load();
   if (heroSub) heroSub.textContent = '连接 Hevy 后可查看真实课表与训练记录，并把进阶、减载或加量一键写回 Hevy。空账号可先一键生成示例课表，马上体验完整流程。';
   var footer = document.querySelector('footer');
   if (footer && footer.childNodes[0]) footer.childNodes[0].textContent = 'GymShift · Hevy 数据读写 · 写回前均需确认 · 未连接时使用 Sandbox 示例';
-  setTimeout(function () {
+  var fixCount = 0; var fixTimer = setInterval(function () { fixCount++; if (fixCount > 20) clearInterval(fixTimer);
     ['routineSub', 'workoutSub'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.textContent = el.textContent.replace('（只读）', '').replace('只读', '真实数据');
     });
-  }, 1800);
+  }, 500);
   var card = document.createElement('section');
   card.className = 'card';
   card.id = 'writebackCard';
@@ -303,7 +303,7 @@ load();
       });
     });
   }
-  function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = label; } function arm(btn, label) { if (btn.dataset.armed === '1') { btn.dataset.armed = ''; return true; } btn.dataset.armed = '1'; var old = btn.textContent; btn.textContent = label; setTimeout(function () { if (btn.dataset.armed === '1') { btn.dataset.armed = ''; btn.textContent = old; } }, 6000); return false; }
+  function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = label; } function arm(btn, label) { if (btn.dataset.armed === '1') { btn.dataset.armed = ''; return true; } btn.dataset.armed = '1'; var old = btn.textContent; btn.textContent = label; var fixCount = 0; var fixTimer = setInterval(function () { fixCount++; if (fixCount > 20) clearInterval(fixTimer); if (btn.dataset.armed === '1') { btn.dataset.armed = ''; btn.textContent = old; } }, 6000); return false; }
   fetch('/api/hevy/bootstrap', { headers: { accept: 'application/json' }, cache: 'no-store' })
     .then(function (res) {
       if (res.status === 401) {
