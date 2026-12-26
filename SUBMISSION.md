@@ -20,9 +20,9 @@ Most training apps stop at displaying your data. GymShift closes the loop. Conne
 ## What to try (judge path, ~2 minutes)
 
 1. Open the live app. Without connecting you see clearly labelled Sandbox example data.
-2. Click "连接 Hevy" (Connect Hevy) and approve the OAuth consent screen.
-3. Your real routines and workouts load. If the account has no routines, click "生成示例课表到 Hevy" twice (two-step confirm) to seed Upper Strength + Lower + Core into Hevy.
-4. In the "写回 Hevy" (Write back) panel, choose 进阶 / 减载 / 加量 for a routine and click "写回 Hevy" twice to confirm.
+2. Click "Connect Hevy" and approve the OAuth consent screen.
+3. Your real routines and workouts load. If the account has no routines, click "Generate demo routines in Hevy" twice (two-step confirm) to seed Upper Strength + Lower + Core into Hevy.
+4. In the "Write back to Hevy" panel, choose Progress / Deload / Volume for a routine and click "Write back to Hevy" twice to confirm.
 5. The page reloads with a green confirmation, the routine volume changes, and the routine in the Hevy app shows the new weights plus a "GymShift … applied" note.
 
 ## Verified on production (2026-12-26)
@@ -34,8 +34,8 @@ Most training apps stop at displaying your data. GymShift closes the loop. Conne
 
 ## Screenshots to attach (in order)
 
-1. `01-connected-overview.png` — Connected state: real routines (Upper/Lower) with volume, Hevy 已连接 badge.
-2. `02-writeback-panel.png` — "写回 Hevy" panel with 进阶/减载/加量 selectors plus the green "已写回 Hevy … 并已回读校验" confirmation.
+1. `01-connected-overview.png` — Connected state: real routines (Upper/Lower) with volume, Hevy connected badge.
+2. `02-writeback-panel.png` — "Write back to Hevy" panel with Progress/Deload/Volume selectors plus the green "Wrote back to Hevy … verified by reading back from Hevy" confirmation.
 3. `03-routine-detail.png` — Routine detail expanded: exercises, sets, weights after the progress shift.
 4. Optional `04-sandbox.png` — Pre-connect Sandbox view for judges who do not connect an account.
 
@@ -51,7 +51,7 @@ Capture notes: desktop width, hide bookmarks bar, keep the green confirmation vi
 
 ## Known limits / honest notes
 
-- UI copy is primarily Chinese; the flow above maps each label.
+- UI copy is in English (shipped 2026-12-26 for Hevy Labs judging).
 - Workout history is read-only; writeback targets routines.
 - Seed weights are conservative starter values meant to be adjusted in Hevy.
 - If Hevy consent was granted before the modify-routine scope existed, reconnect once to refresh consent; the app surfaces a clear scope error instead of failing silently.
@@ -74,4 +74,4 @@ Screenshot order (3 required, writeback first):
 2. `02-routine-detail.png` — Upper Strength detail after Progress (62.5 kg bench etc.), metadata preserved.
 3. `03-connected-overview-seed.png` — Connected overview / one-click seed for empty accounts.
 
-Before submitting: submit the OAuth app for Integration Review in the Hevy Developer Portal (unreviewed apps are capped at 10 connected accounts), re-check refresh-after-expiry and logout/reconnect, and decide on English UI copy for screenshots (current production UI is Chinese-first).
+Before submitting: English UI shipped 2026-12-26; submit the OAuth app for Integration Review in the Hevy Developer Portal (unreviewed apps are capped at 10 connected accounts), re-check refresh-after-expiry and logout/reconnect, and decide on English UI copy for screenshots (current production UI is Chinese-first).
