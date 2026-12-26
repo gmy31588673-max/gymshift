@@ -28,7 +28,7 @@ Most training apps stop at displaying your data. GymShift closes the loop. Conne
 ## Verified on production (2026-12-26)
 
 - OAuth connect + real routines/workouts read (empty account correctly showed 0 / 0).
-- Seed created "GymShift · Upper Strength" (6 exercises, 16 sets) and "GymShift · Lower + Core" (6 exercises, 14 sets) in Hevy.
+- Seed created "GymShift · Upper Strength" (6 exercises, 16 sets) and "GymShift · Lower + Core" (6 exercises, 15 sets) in Hevy.
 - Progress writeback updated 16 sets on Upper Strength; planned volume moved 5,880 kg → 6,297 kg and the result was read back from Hevy for verification.
 - Seed is idempotent: running it again does not duplicate routines, and it refuses to seed accounts that already have 3+ routines.
 
