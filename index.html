@@ -199,7 +199,7 @@ function setMode(mode,message){
   $('routineTag').className='tag'+(real?' real':'');
   $('workoutTag').textContent=(real||mixed)?'Hevy 真实数据':'Sandbox';
   $('workoutTag').className='tag'+((real||mixed)?' real':'');
-  $('routineSub').textContent=real?'来自 Hevy routines（只读），点选查看动作与计划组数。':'示例课表，连接 Hevy 后自动替换为你的 routines。';
+  $('routineSub').textContent=real?'来自 Hevy routines（只读），点选查看动作与计划组数。':'示例课表兜底；在 Hevy 创建 routines 后刷新即可自动替换。';
   $('workoutSub').textContent=(real||mixed)?'来自 Hevy workouts 最近 10 条（只读）。':'示例训练记录，连接 Hevy 后自动替换为你的 workouts。';
 }
 function showBanner(text){$('banner').textContent=text||'';$('banner').className='banner'+(text?' show':'')}
@@ -226,7 +226,7 @@ async function load(){
       setMode('real','Hevy 已连接 · 真实数据');showBanner(warnings);render();
     }else{
       state.routines=sandbox.routines;
-      state.workouts=Array.isArray(data.workouts)&&data.workouts.length?data.workouts:sandbox.workouts;
+      state.workouts=Array.isArray(data.workouts)?data.workouts:[];
       state.selected={kind:'routine',id:sandbox.routines[0].id};
       setMode('empty','Hevy 已连接 · 暂无课表');
       showBanner('Hevy 中暂未读取到 routines，已保留 Sandbox 课表兜底；近期训练仍为真实数据。'+warnings);render();
