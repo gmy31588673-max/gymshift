@@ -2,61 +2,244 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GymShift</title>
-<style>body{font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:#0b0f14;color:#f2f5f8;margin:0;display:grid;place-items:center;min-height:100vh}main{max-width:560px;padding:32px;text-align:center}h1{font-size:48px;margin:0 0 12px}p{color:#b8c2cc;line-height:1.7}.button{display:inline-block;margin-top:20px;background:#2fbf71;color:#06130c;font-weight:700;text-decoration:none;padding:14px 28px;border-radius:999px}.button.secondary{background:transparent;color:#b8c2cc;border:1px solid #33404d;margin-left:8px}.note{font-size:14px;min-height:24px}</style>
+<meta name="description" content="连接 Hevy，查看真实课表与训练记录，把每一次训练换挡推进。">
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--green:#22c55e;--green-d:#15803d;--blue:#007aff;--orange:#ff9500;--radius:20px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}button{font:inherit;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 18px 56px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px 2px 18px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,#22c55e,#0ea5e9);display:grid;place-items:center;color:#fff;font-size:24px;font-weight:800;box-shadow:0 8px 20px rgba(34,197,94,.28)}
+.brand h1{font-size:24px;margin:0;letter-spacing:-.02em}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:0;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;background:#e9e9ee;color:var(--ink)}
+.btn.primary{background:var(--green);color:#fff}.btn.primary:hover{background:var(--green-d)}.btn:disabled{opacity:.55;cursor:wait}
+.hero{background:linear-gradient(135deg,#052e16,#14532d 55%,#0c4a6e);color:#fff;border-radius:28px;padding:26px;box-shadow:0 18px 40px rgba(5,46,22,.22)}
+.pill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:6px 11px;border-radius:999px;font-size:13px;font-weight:700}.dot{width:8px;height:8px;border-radius:50%;background:#4ade80}.dot.warn{background:#fbbf24}
+.hero h2{font-size:clamp(28px,5vw,44px);line-height:1.12;margin:16px 0 10px;letter-spacing:-.03em}.hero p{margin:0;color:rgba(255,255,255,.82);line-height:1.6;max-width:680px}
+.banner{display:none;margin-top:16px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:16px;padding:13px 16px;line-height:1.55;font-size:14px}.banner.show{display:block}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.stat{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.05)}.stat b{display:block;font-size:28px;letter-spacing:-.03em}.stat span{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}
+.card{background:var(--card);border-radius:24px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:16px}
+.card h3{margin:0 0 4px;font-size:20px;letter-spacing:-.02em}.sub{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.5}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.day{border:1px solid var(--line);background:#fafafa;border-radius:15px;padding:10px 4px;text-align:center;color:var(--muted)}.day b{display:block;color:var(--ink);font-size:16px;margin:3px 0}.day.today{border-color:var(--green);background:#f0fdf4}.day.trained{background:#dcfce7;border-color:#86efac}.day.preview{outline:2px solid var(--blue);outline-offset:1px}.day small{font-size:11px}
+.list{display:grid;gap:10px}.item{width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:17px;padding:15px;display:flex;justify-content:space-between;gap:14px;align-items:center}.item:hover{border-color:#bbf7d0;background:#fcfefc}.item.selected{border-color:var(--green);background:#f0fdf4;box-shadow:inset 0 0 0 1px var(--green)}
+.item h4{margin:0 0 5px;font-size:16px}.meta{color:var(--muted);font-size:13px;line-height:1.5}.chev{color:#c7c7cc;font-size:22px}.tag{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:2px}.tag.real{background:#dcfce7;color:#166534}
+.ex{border-top:1px solid var(--line);padding:13px 0}.ex:first-of-type{border-top:0}.ex-head{display:flex;justify-content:space-between;gap:12px}.ex h4{margin:0;font-size:15px}.sets{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}.set{background:#f2f2f7;border-radius:9px;padding:5px 8px;font-size:12px;color:#374151}.note{color:var(--muted);font-size:13px;line-height:1.6}
+.empty{color:var(--muted);text-align:center;padding:26px 10px;line-height:1.6}
+footer{color:var(--muted);font-size:12px;text-align:center;line-height:1.7;padding-top:8px}
+.skeleton{opacity:.55;pointer-events:none}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start}.hero{padding:21px}}
+@media(max-width:460px){.wrap{padding:14px 12px 44px}.brand p{display:none}.btn{padding:9px 12px}.week{gap:4px}.day{border-radius:12px;padding:8px 2px}}
+</style>
 </head>
 <body>
-<main>
-<h1>GymShift</h1>
-<p>连接你的 Hevy 账户，读取与管理训练和例程，把每一次训练换挡推进。</p>
-<a class="button" id="connect" href="/api/auth/start">连接 Hevy</a>
-<button class="button secondary" id="logout" type="button" hidden>断开连接</button>
-<p class="note" id="status">正在检查连接状态…</p>
-</main>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">G</div><div><h1>GymShift</h1><p>把每一次训练换挡推进</p></div></div>
+    <div class="actions">
+      <button class="btn" id="refresh" type="button">刷新数据</button>
+      <a class="btn primary" id="connect" href="/api/auth/start">连接 Hevy</a>
+      <button class="btn" id="logout" type="button" hidden>断开连接</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <span class="pill"><span class="dot warn" id="statusDot"></span><span id="statusText">正在读取 Hevy 数据…</span></span>
+    <h2 id="greeting">你的训练，今天换个挡。</h2>
+    <p id="heroSub">只读接入 Hevy routines 与 workouts：查看课表、近期训练与容量。本轮不会写回或修改 Hevy 中的任何数据。</p>
+  </section>
+  <div class="banner" id="banner" role="status"></div>
+
+  <section class="stats" aria-label="训练概览">
+    <div class="stat"><b id="statRoutines">—</b><span>课表 routines</span></div>
+    <div class="stat"><b id="statWeek">—</b><span>本周训练次数</span></div>
+    <div class="stat"><b id="statTotal">—</b><span>累计训练 workouts</span></div>
+    <div class="stat"><b id="statVolume">—</b><span>近期训练容量 kg</span></div>
+  </section>
+
+  <div class="grid">
+    <main>
+      <section class="card">
+        <h3>本周节奏</h3>
+        <p class="sub">绿色表示已有训练记录。点选任意一天，可把当前课表放到该日做本地换课预览（不写回 Hevy）。</p>
+        <div class="week" id="week"></div>
+        <p class="note" id="previewNote"></p>
+      </section>
+      <section class="card">
+        <h3>我的课表 <span class="tag" id="routineTag">Sandbox</span></h3>
+        <p class="sub" id="routineSub">正在加载 routines…</p>
+        <div class="list" id="routines"></div>
+      </section>
+      <section class="card">
+        <h3>近期训练 <span class="tag" id="workoutTag">Sandbox</span></h3>
+        <p class="sub" id="workoutSub">正在加载 workouts…</p>
+        <div class="list" id="workouts"></div>
+      </section>
+    </main>
+    <aside class="card" id="detailCard">
+      <h3 id="detailTitle">课表详情</h3>
+      <p class="sub" id="detailSub">选择左侧课表或训练查看动作与组数。</p>
+      <div id="detail"></div>
+    </aside>
+  </div>
+  <footer>GymShift · Hevy 数据只读展示 · 未连接或接口异常时自动使用 Sandbox 示例<br><span id="fetchedAt"></span></footer>
+</div>
 <script>
-const statusEl = document.getElementById('status');
-const connectEl = document.getElementById('connect');
-const logoutEl = document.getElementById('logout');
-const params = new URLSearchParams(location.search);
-const errors = {
-  access_denied: '你取消了 Hevy 授权，未连接。',
-  state_mismatch: '授权校验失败（state 不匹配），请重新连接。',
-  token_exchange: '后端换取 token 失败，请稍后重试。',
-  not_configured: '后端尚未配置 HEVY_CLIENT_SECRET。',
-  oauth_error: 'Hevy 授权出错，请重新连接。'
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY = 86400000;
+const isoDaysAgo = (d, h=18) => { const t=new Date(Date.now()-d*DAY); t.setHours(h,0,0,0); return t.toISOString(); };
+const sandbox = {
+  routines: [
+    {id:'sb-push',title:'推力日 · Push',exercises:[
+      {title:'杠铃卧推',rest_seconds:120,sets:[{weight_kg:60,reps:8},{weight_kg:60,reps:8},{weight_kg:55,reps:10}]},
+      {title:'哑铃肩推',rest_seconds:90,sets:[{weight_kg:20,reps:10},{weight_kg:20,reps:9}]},
+      {title:'绳索下压',rest_seconds:60,sets:[{weight_kg:25,reps:12},{weight_kg:25,reps:12}]}]},
+    {id:'sb-pull',title:'拉力日 · Pull',exercises:[
+      {title:'高位下拉',rest_seconds:90,sets:[{weight_kg:55,reps:10},{weight_kg:55,reps:10},{weight_kg:50,reps:12}]},
+      {title:'坐姿划船',rest_seconds:90,sets:[{weight_kg:50,reps:10},{weight_kg:50,reps:10}]},
+      {title:'哑铃弯举',rest_seconds:60,sets:[{weight_kg:12,reps:12},{weight_kg:12,reps:11}]}]},
+    {id:'sb-legs',title:'腿部日 · Legs',exercises:[
+      {title:'深蹲',rest_seconds:150,sets:[{weight_kg:80,reps:6},{weight_kg:80,reps:6},{weight_kg:70,reps:8}]},
+      {title:'罗马尼亚硬拉',rest_seconds:120,sets:[{weight_kg:70,reps:8},{weight_kg:70,reps:8}]},
+      {title:'腿举',rest_seconds:90,sets:[{weight_kg:120,reps:12},{weight_kg:120,reps:12}]}]}
+  ],
+  workouts: [
+    {id:'sb-w1',title:'推力日 · Push',start_time:isoDaysAgo(1),end_time:isoDaysAgo(1,19),exercises:[{title:'杠铃卧推',sets:[{weight_kg:60,reps:8},{weight_kg:60,reps:7}]}]},
+    {id:'sb-w2',title:'拉力日 · Pull',start_time:isoDaysAgo(3),end_time:isoDaysAgo(3,19),exercises:[{title:'高位下拉',sets:[{weight_kg:55,reps:10},{weight_kg:55,reps:9}]}]},
+    {id:'sb-w3',title:'腿部日 · Legs',start_time:isoDaysAgo(5),end_time:isoDaysAgo(5,19),exercises:[{title:'深蹲',sets:[{weight_kg:80,reps:6},{weight_kg:80,reps:5}]}]}
+  ]
 };
-if (params.get('error')) {
-  statusEl.textContent = errors[params.get('error')] || '连接失败，请重试。';
-} else if (params.get('connected')) {
-  statusEl.textContent = 'Hevy 已连接。';
-  history.replaceState(null, '', location.pathname);
+let state = {mode:'loading',routines:[],workouts:[],user:null,total:null,selected:null,previewDay:null};
+
+function volume(item){return (item.exercises||[]).reduce((sum,e)=>sum+(e.sets||[]).reduce((s,x)=>s+((x.weight_kg||0)*(x.reps||0)),0),0)}
+function setCount(item){return (item.exercises||[]).reduce((s,e)=>s+(e.sets||[]).length,0)}
+function fmt(n){return Math.round(n).toLocaleString('zh-CN')}
+function fmtDate(v){const d=new Date(v);return isNaN(d)?'时间未知':d.toLocaleDateString('zh-CN',{month:'numeric',day:'numeric',weekday:'short'})+' '+d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}
+function duration(w){const a=new Date(w.start_time),b=new Date(w.end_time);if(isNaN(a)||isNaN(b)||b<=a)return '';const m=Math.round((b-a)/60000);return m>=60?Math.floor(m/60)+' 小时 '+(m%60)+' 分':m+' 分钟'}
+function monday(){const d=new Date();d.setHours(0,0,0,0);const shift=(d.getDay()+6)%7;d.setDate(d.getDate()-shift);return d}
+function sameDay(a,b){return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate()}
+
+function renderWeek(){
+  const start=monday(), names=['一','二','三','四','五','六','日'], today=new Date();
+  $('week').innerHTML = names.map((n,i)=>{
+    const d=new Date(start.getTime()+i*DAY);
+    const trained=state.workouts.some(w=>sameDay(new Date(w.start_time),d));
+    const cls=['day',sameDay(d,today)?'today':'',trained?'trained':'',state.previewDay===i?'preview':''].join(' ');
+    return '<button type="button" class="'+cls+'" data-day="'+i+'"><small>周'+n+'</small><b>'+d.getDate()+'</b><small>'+(trained?'已训练':sameDay(d,today)?'今天':'—')+'</small></button>';
+  }).join('');
+  document.querySelectorAll('[data-day]').forEach(el=>el.onclick=()=>{state.previewDay=Number(el.dataset.day);renderWeek();renderPreview()});
+  renderPreview();
 }
-async function refreshStatus() {
-  try {
-    const res = await fetch('/api/auth/session');
-    const data = await res.json();
-    if (data.connected) {
-      statusEl.textContent = '已连接 Hevy' + (data.username ? '：' + data.username : '') + '。';
-      connectEl.textContent = '重新连接 Hevy';
-      logoutEl.hidden = false;
-    } else if (!params.get('error')) {
-      statusEl.textContent = data.configured
-        ? '尚未连接。点击上方按钮，通过后端安全连接 Hevy。'
-        : '后端已部署，但尚未配置 HEVY_CLIENT_SECRET。';
-      logoutEl.hidden = true;
+function renderPreview(){
+  const r=state.routines.find(x=>state.selected&&state.selected.kind==='routine'&&x.id===state.selected.id)||state.routines[0];
+  if(state.previewDay===null||!r){$('previewNote').textContent='';return}
+  const d=new Date(monday().getTime()+state.previewDay*DAY);
+  $('previewNote').textContent='本地预览：'+d.toLocaleDateString('zh-CN',{month:'numeric',day:'numeric',weekday:'long'})+' 安排「'+r.title+'」（仅预览，未写回 Hevy）。';
+}
+function itemHtml(item,kind){
+  const selected=state.selected&&state.selected.kind===kind&&state.selected.id===item.id;
+  const meta=kind==='routine'
+    ? (item.exercises||[]).length+' 个动作 · '+setCount(item)+' 组 · 计划容量 '+fmt(volume(item))+' kg'
+    : fmtDate(item.start_time)+(duration(item)?' · '+duration(item):'')+' · '+(item.exercises||[]).length+' 个动作 · '+fmt(volume(item))+' kg';
+  return '<button type="button" class="item'+(selected?' selected':'')+'" data-kind="'+kind+'" data-id="'+esc(item.id)+'" aria-pressed="'+selected+'"><span><h4>'+esc(item.title)+'</h4><span class="meta">'+esc(meta)+'</span></span><span class="chev">›</span></button>';
+}
+function setLabel(s){
+  const parts=[];
+  if(s.weight_kg!=null)parts.push(s.weight_kg+' kg');
+  if(s.reps!=null)parts.push(s.reps+' 次');
+  if(s.distance_meters!=null)parts.push(s.distance_meters+' m');
+  if(s.duration_seconds!=null)parts.push(s.duration_seconds+' 秒');
+  if(s.rpe!=null)parts.push('RPE '+s.rpe);
+  if(s.type&&s.type!=='normal')parts.push(s.type);
+  return parts.join(' × ')||'—';
+}
+function renderDetail(){
+  const sel=state.selected;
+  const item=sel?(sel.kind==='routine'?state.routines:state.workouts).find(x=>x.id===sel.id):null;
+  if(!item){$('detail').innerHTML='<div class="empty">暂无可显示的详情。</div>';return}
+  $('detailTitle').textContent=item.title;
+  $('detailSub').textContent=sel.kind==='routine'
+    ? (item.exercises||[]).length+' 个动作 · '+setCount(item)+' 组 · 计划容量 '+fmt(volume(item))+' kg'
+    : fmtDate(item.start_time)+(duration(item)?' · '+duration(item):'')+' · 容量 '+fmt(volume(item))+' kg';
+  $('detail').innerHTML=(item.exercises||[]).map(e=>
+    '<div class="ex"><div class="ex-head"><h4>'+esc(e.title)+'</h4><span class="meta">'+(e.rest_seconds?'休息 '+e.rest_seconds+' 秒':'')+'</span></div>'+
+    (e.notes?'<p class="note">'+esc(e.notes)+'</p>':'')+
+    '<div class="sets">'+(e.sets||[]).map((s,i)=>'<span class="set">第 '+(i+1)+' 组 · '+esc(setLabel(s))+'</span>').join('')+'</div></div>'
+  ).join('')||'<div class="empty">这条记录没有动作明细。</div>';
+}
+function bindItems(){
+  document.querySelectorAll('.item').forEach(el=>el.onclick=()=>{state.selected={kind:el.dataset.kind,id:el.dataset.id};render();
+    if(window.innerWidth<820)$('detailCard').scrollIntoView({behavior:'smooth',block:'start'});});
+}
+function render(){
+  const start=monday(), end=new Date(start.getTime()+7*DAY);
+  const weekCount=state.workouts.filter(w=>{const d=new Date(w.start_time);return d>=start&&d<end}).length;
+  $('statRoutines').textContent=state.routines.length;
+  $('statWeek').textContent=weekCount;
+  $('statTotal').textContent=state.total??state.workouts.length;
+  $('statVolume').textContent=fmt(state.workouts.reduce((s,w)=>s+volume(w),0));
+  $('routines').innerHTML=state.routines.map(r=>itemHtml(r,'routine')).join('')||'<div class="empty">暂无课表。</div>';
+  $('workouts').innerHTML=state.workouts.map(w=>itemHtml(w,'workout')).join('')||'<div class="empty">暂无近期训练。</div>';
+  renderWeek();renderDetail();bindItems();
+}
+function setMode(mode,message){
+  state.mode=mode;
+  const real=mode==='real', mixed=mode==='empty';
+  $('statusDot').className='dot'+(real?'':' warn');
+  $('statusText').textContent=message;
+  $('connect').hidden=real||mixed;
+  $('logout').hidden=!(real||mixed);
+  $('routineTag').textContent=real?'Hevy 真实数据':'Sandbox';
+  $('routineTag').className='tag'+(real?' real':'');
+  $('workoutTag').textContent=(real||mixed)?'Hevy 真实数据':'Sandbox';
+  $('workoutTag').className='tag'+((real||mixed)?' real':'');
+  $('routineSub').textContent=real?'来自 Hevy routines（只读），点选查看动作与计划组数。':'示例课表，连接 Hevy 后自动替换为你的 routines。';
+  $('workoutSub').textContent=(real||mixed)?'来自 Hevy workouts 最近 10 条（只读）。':'示例训练记录，连接 Hevy 后自动替换为你的 workouts。';
+}
+function showBanner(text){$('banner').textContent=text||'';$('banner').className='banner'+(text?' show':'')}
+function useSandbox(message,banner){
+  state.routines=sandbox.routines;state.workouts=sandbox.workouts;state.total=null;state.user=null;
+  state.selected={kind:'routine',id:sandbox.routines[0].id};
+  $('greeting').textContent='你的训练，今天换个挡。';
+  setMode('sandbox',message);showBanner(banner);render();
+}
+async function load(){
+  $('refresh').disabled=true;$('statusText').textContent='正在读取 Hevy 数据…';
+  try{
+    const res=await fetch('/api/hevy/bootstrap',{headers:{accept:'application/json'},cache:'no-store'});
+    const data=await res.json().catch(()=>null);
+    if(res.status===401){useSandbox('未连接 Hevy · Sandbox 示例','尚未连接 Hevy，或登录已过期。当前显示 Sandbox 示例；点击「连接 Hevy」后将自动读取真实 routines 与 workouts。');return}
+    if(!res.ok||!data)throw new Error('bootstrap_'+res.status);
+    state.user=data.user;state.total=data.counts?.workouts_total??null;
+    $('greeting').textContent=data.user?.name?data.user.name+'，今天练什么？':'已连接 Hevy，今天练什么？';
+    $('fetchedAt').textContent=data.fetched_at?'数据更新于 '+new Date(data.fetched_at).toLocaleString('zh-CN'):'';
+    const warnings=(data.warnings||[]).length?'部分 Hevy 数据读取失败（'+data.warnings.join('、')+'），已显示成功读取的部分。':'';
+    if(Array.isArray(data.routines)&&data.routines.length){
+      state.routines=data.routines;state.workouts=Array.isArray(data.workouts)?data.workouts:[];
+      state.selected={kind:'routine',id:state.routines[0].id};
+      setMode('real','Hevy 已连接 · 真实数据');showBanner(warnings);render();
+    }else{
+      state.routines=sandbox.routines;
+      state.workouts=Array.isArray(data.workouts)&&data.workouts.length?data.workouts:sandbox.workouts;
+      state.selected={kind:'routine',id:sandbox.routines[0].id};
+      setMode('empty','Hevy 已连接 · 暂无课表');
+      showBanner('Hevy 中暂未读取到 routines，已保留 Sandbox 课表兜底；近期训练仍为真实数据。'+warnings);render();
     }
-  } catch {
-    if (!params.get('error')) statusEl.textContent = '无法读取连接状态（后端接口不可用）。';
-  }
+  }catch(e){
+    useSandbox('接口异常 · Sandbox 示例','读取 Hevy 数据失败，当前自动切换为 Sandbox 示例，不影响浏览界面。稍后可点击「刷新数据」重试。');
+  }finally{$('refresh').disabled=false}
 }
-logoutEl.addEventListener('click', async () => {
-  await fetch('/api/auth/logout', { method: 'POST' });
-  connectEl.textContent = '连接 Hevy';
-  logoutEl.hidden = true;
-  statusEl.textContent = '已断开连接。';
-});
-refreshStatus();
+$('refresh').onclick=load;
+$('logout').onclick=async()=>{await fetch('/api/auth/logout',{method:'POST'}).catch(()=>{});useSandbox('已断开 Hevy · Sandbox 示例','已断开连接，当前显示 Sandbox 示例。')};
+const err=new URLSearchParams(location.search).get('error');
+const errors={access_denied:'你取消了 Hevy 授权，未连接。',state_mismatch:'授权校验失败（state 不匹配），请重新连接。'};
+if(err)showBanner(errors[err]||('连接失败：'+err));
+load();
 </script>
 </body>
 </html>
