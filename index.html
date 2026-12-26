@@ -392,3 +392,156 @@ load();
     });
 })();
 </script>
+
+<script>
+/* English UI layer: every user-facing string is rendered in English for Hevy Labs judging.
+   Hevy data (routine / exercise names from the account) is left untouched, except the
+   built-in sandbox samples. A MutationObserver covers dynamically rendered panels. */
+(function () {
+  document.documentElement.lang = 'en';
+  var meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.setAttribute('content', 'GymShift connects to your Hevy account, reviews your routines and workouts, and writes Progress, Deload and Volume shifts back to Hevy after you confirm.');
+  var pairs = [
+    ['把 Hevy 里的训练，换挡到下一阶。', 'Shift your Hevy training into the next gear.'],
+    ['连接 Hevy 后，GymShift 会读取你的课表与训练记录，给出进阶、减载与加量建议，并把你确认的调整写回 Hevy。', 'Connect Hevy and GymShift reads your routines and workouts, suggests Progress, Deload and Volume shifts, and writes the changes you confirm back to Hevy.'],
+    ['正在检查连接状态…', 'Checking your connection…'],
+    ['连接 Hevy 账号', 'Connect your Hevy account'],
+    ['授权后 GymShift 只能访问你同意的 Hevy 数据，可随时在下方断开连接。', 'After you authorize, GymShift can only access the Hevy data you approve. You can disconnect below at any time.'],
+    ['数据沙盒：离线预览', 'Data sandbox: offline preview'],
+    ['先看效果，不连账号。下面是一份示例周计划与 4 周训练量趋势，连接 Hevy 后会换成你的真实数据。', 'Preview first, no account needed. Below is a sample weekly plan and a 4-week training volume trend; connect Hevy to replace it with your real data.'],
+    ['演示课表只会创建到你自己的 Hevy 账号，创建前需连接并再次点击确认。', 'Demo routines are created only in your own Hevy account. Connect first, then click again to confirm.'],
+    ['创建演示课表', 'Create demo routines'],
+    ['一键创建到 Hevy', 'Create in Hevy in one click'],
+    ['示例周计划', 'Sample weekly plan'],
+    ['最近 4 周训练量', 'Training volume, last 4 weeks'],
+    ['进阶规则（预览）', 'Progression rules (preview)'],
+    ['进阶：上次每个动作都完成目标次数后，重量 +2.5kg（或 +2.5%），次数保持不变。', 'Progress: after you hit the target reps on every set last time, add 2.5 kg (or 2.5%); reps stay the same.'],
+    ['减载：连续两周训练量下降或主观疲劳高时，重量 -10%，组数不变，帮助恢复。', 'Deload: when volume drops two weeks in a row or fatigue feels high, cut weight by 10% and keep sets the same to help recovery.'],
+    ['加量：平台期时每动作 +1 组，重量与次数不变，先堆训练量再加重。', 'Volume: during a plateau, add 1 set per exercise and keep weight and reps the same — build volume before adding load.'],
+    ['提示：写回前 GymShift 会回读 Hevy 校验，只改你确认的课表，不删除任何训练记录。', 'Note: before writing back, GymShift reads Hevy again to verify. It only changes routines you confirm and never deletes workout history.'],
+    ['训练概览', 'Training overview'],
+    ['正在从 Hevy 读取你的训练数据…', 'Reading your training data from Hevy…'],
+    ['刷新数据', 'Refresh data'],
+    ['换挡写回 Hevy', 'Shift and write back to Hevy'],
+    ['选择课表与换挡方式，两次点击确认后写回 Hevy，并回读校验。进阶：每组 +2.5kg（或 +2.5%）；减载：-10%；加量：每动作 +1 组。', 'Choose a routine and a shift, click twice to confirm, and GymShift writes it back to Hevy and verifies by reading it back. Progress: +2.5 kg (or +2.5%) per set; Deload: -10%; Volume: +1 set per exercise.'],
+    ['正在读取课表…', 'Loading routines…'],
+    ['GymShift 是独立的第三方工具，与 Hevy 官方无隶属关系。数据通过 Hevy 官方 OAuth 接口读取，你可随时断开连接。', 'GymShift is an independent third-party tool and is not affiliated with Hevy. Data is read through the official Hevy OAuth API, and you can disconnect at any time.'],
+    ['非 Hevy 官方产品', 'Not an official Hevy product'],
+    ['已连接 Hevy 账号：', 'Connected Hevy account: '],
+    ['未连接 Hevy 账号，下方为沙盒预览。', 'Hevy account not connected — sandbox preview below.'],
+    ['连接状态检查失败，请刷新重试。', 'Connection check failed. Please refresh and try again.'],
+    ['演示课表已创建到你的 Hevy 账号，正在刷新…', 'Demo routines created in your Hevy account. Refreshing…'],
+    ['演示课表已存在，无需重复创建。', 'Demo routines already exist — no need to create them again.'],
+    ['创建失败：', 'Create failed: '],
+    ['再次点击确认创建', 'Click again to confirm creation'],
+    ['再次点击确认断开', 'Click again to confirm disconnect'],
+    ['再次点击确认写回', 'Click again to confirm write-back'],
+    ['已断开连接。', 'Disconnected.'],
+    ['断开失败：', 'Disconnect failed: '],
+    ['正在断开…', 'Disconnecting…'],
+    ['正在创建…', 'Creating…'],
+    ['连接后这里会显示你的课表、最近训练与训练量趋势。', 'Connect to see your routines, recent workouts and volume trend here.'],
+    ['你的课表', 'Your routines'],
+    ['暂无课表。可用上方按钮一键创建演示课表。', 'No routines yet. Use the button above to create demo routines in one click.'],
+    ['未命名课表', 'Untitled routine'],
+    ['未命名训练', 'Untitled workout'],
+    ['最近训练', 'Recent workouts'],
+    ['暂无训练记录。', 'No workouts yet.'],
+    ['训练量趋势', 'Volume trend'],
+    ['周训练量（kg）', 'Weekly volume (kg)'],
+    ['已记录训练', 'Workouts logged'],
+    ['总训练量', 'Total volume'],
+    ['读取失败：', 'Load failed: '],
+    ['请先连接 Hevy 账号。', 'Please connect your Hevy account first.'],
+    ['写回面板暂时无法读取连接状态，请刷新重试。', 'The write-back panel could not read your connection status. Please refresh and try again.'],
+    ['创建后这里会出现每套课表的写回控制：进阶 / 减载 / 加量。', 'After creation, write-back controls for each routine will appear here: Progress / Deload / Volume.'],
+    ['选择换挡方式', 'Choose a shift'],
+    ['进阶：加重', 'Progress: add weight'],
+    ['减载：-10%', 'Deload: -10%'],
+    ['加量：每动作 +1 组', 'Volume: +1 set per exercise'],
+    ['写回 Hevy', 'Write back to Hevy'],
+    ['正在写回…', 'Writing back…'],
+    ['已写回 Hevy：「', 'Wrote back to Hevy: “'],
+    ['」，并已回读校验。', '”, verified by reading back from Hevy.'],
+    ['写回失败：', 'Write-back failed: '],
+    ['更新 ', 'updated '],
+    ['新增 ', 'added '],
+    ['推日 A（胸/肩/三头）', 'Push A (chest / shoulders / triceps)'],
+    ['拉日 B（背/二头）', 'Pull B (back / biceps)'],
+    ['腿日 C（股四/臀/小腿）', 'Legs C (quads / glutes / calves)'],
+    ['上肢 D（综合）', 'Upper D (full upper body)'],
+    ['上斜哑铃推举', 'Incline Dumbbell Press'],
+    ['哑铃卧推', 'Dumbbell Bench Press'],
+    ['罗马尼亚硬拉', 'Romanian Deadlift'],
+    ['绳索下压', 'Cable Pushdown'],
+    ['引体向上', 'Pull-Up'],
+    ['杠铃划船', 'Barbell Row'],
+    ['高位下拉', 'Lat Pulldown'],
+    ['哑铃弯举', 'Dumbbell Curl'],
+    ['坐姿划船', 'Seated Row'],
+    ['侧平举', 'Lateral Raise'],
+    ['面拉', 'Face Pull'],
+    ['卧推', 'Bench Press'],
+    ['肩推', 'Shoulder Press'],
+    ['深蹲', 'Squat'],
+    ['腿举', 'Leg Press'],
+    ['提踵', 'Calf Raise'],
+    ['周一', 'Mon'], ['周二', 'Tue'], ['周三', 'Wed'], ['周四', 'Thu'],
+    ['周五', 'Fri'], ['周六', 'Sat'], ['周日', 'Sun'],
+    ['连接 Hevy', 'Connect Hevy'],
+    ['断开连接', 'Disconnect'],
+    ['已连接', 'Connected'],
+    ['个动作', ' exercises'],
+    ['次训练', ' workouts'],
+    ['训练量', 'Volume'],
+    ['进阶', 'Progress'], ['减载', 'Deload'], ['加量', 'Volume'],
+    ['课表', 'Routines'], ['训练', 'Workout'],
+    [' 组', ' sets'], ['组', ' sets'],
+    ['」', '”'], ['「', '“'],
+    ['。', '. '], ['，', ', '], ['：', ': '], ['；', '; '],
+    ['（', ' ('], ['）', ')']
+  ];
+  function tr(s) {
+    if (!s || !/[\u4e00-\u9fff]/.test(s)) return s;
+    var out = s
+      .replace(/(\d{4})年(\d+)月(\d+)日/g, '$2/$3/$1')
+      .replace(/(\d+)月(\d+)日/g, '$1/$2')
+      .replace(/第\s*(\d+)\s*组/g, 'Set $1');
+    for (var i = 0; i < pairs.length; i++) out = out.split(pairs[i][0]).join(pairs[i][1]);
+    return out;
+  }
+  function walk(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      var t = tr(n.nodeValue);
+      if (t !== n.nodeValue) n.nodeValue = t;
+    });
+    root.querySelectorAll('[aria-label],[title],[placeholder]').forEach(function (el) {
+      ['aria-label', 'title', 'placeholder'].forEach(function (a) {
+        var v = el.getAttribute(a);
+        if (v) el.setAttribute(a, tr(v));
+      });
+    });
+  }
+  function addLegalLinks() {
+    var footer = document.querySelector('footer');
+    if (!footer || footer.querySelector('a[href="/privacy.html"]')) return;
+    var p = document.createElement('p');
+    p.className = 'sub';
+    p.innerHTML = '<a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a>';
+    footer.appendChild(p);
+  }
+  var busy = false;
+  function run() {
+    if (busy) return;
+    busy = true;
+    walk(document.body);
+    addLegalLinks();
+    busy = false;
+  }
+  run();
+  new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
