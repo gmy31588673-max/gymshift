@@ -2,6 +2,8 @@
 
 GymShift — connect your Hevy account and shift your training into gear.
 
+
+
 - Requested Hevy scopes: `read-workout`, `modify-workout`, `read-routine`, `modify-routine`, `read-exercise`, `read-profile`
 - Backend: Vercel Hobby (free) serverless functions in `api/`, same domain as the static page. No database, no paid services.
 - Legacy static mirror: https://gmy31588673-max.github.io/gymshift/ (GitHub Pages cannot run the backend; use the Vercel deployment to connect Hevy.)
@@ -31,3 +33,4 @@ GymShift — connect your Hevy account and shift your training into gear.
 - Access/refresh tokens never appear in URLs or `localStorage`; they live encrypted in an httpOnly, Secure, SameSite=Lax cookie.
 - Rotating the Hevy client secret invalidates existing sessions (the cookie key is derived from it); users simply reconnect.
 - Hevy documents no token-revocation endpoint, so logout is local; users can also disconnect the app in Hevy settings.
+Production (free, Vercel Hobby): https://gymshift-five.vercel.app/
