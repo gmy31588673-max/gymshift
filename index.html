@@ -303,7 +303,7 @@ load();
       });
     });
   }
-  function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = label; }
+  function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = label; } function arm(btn, label) { if (btn.dataset.armed === '1') { btn.dataset.armed = ''; return true; } btn.dataset.armed = '1'; var old = btn.textContent; btn.textContent = label; setTimeout(function () { if (btn.dataset.armed === '1') { btn.dataset.armed = ''; btn.textContent = old; } }, 6000); return false; }
   fetch('/api/hevy/bootstrap', { headers: { accept: 'application/json' }, cache: 'no-store' })
     .then(function (res) {
       if (res.status === 401) {
@@ -327,7 +327,7 @@ load();
         seedBtn.className = 'btn primary';
         seedBtn.textContent = '生成示例课表到 Hevy';
         seedBtn.onclick = function () {
-          if (!confirm('将在你的 Hevy 账号创建两套 GymShift 示例课表，继续吗？')) return;
+          if (!arm(seedBtn, '再次点击确认创建')) return;
           busy(seedBtn, true, '正在创建…');
           post({ action: 'seed' }).then(function (r) {
             var names = (r.created || []).map(function (c) { return c.title; }).join('、');
@@ -369,7 +369,7 @@ load();
         btn.textContent = '写回 Hevy';
         btn.onclick = function () {
           var label = select.options[select.selectedIndex].textContent;
-          if (!confirm('将「' + (r.title || '课表') + '」按「' + label + '」更新并写回 Hevy，继续吗？')) return;
+          if (!arm(btn, '再次点击确认写回')) return;
           busy(btn, true, '正在写回…');
           post({ action: 'apply', routineId: r.id, mode: select.value }).then(function (res) {
             var detail = res.mode === 'volume' ? ('新增 ' + res.added_sets + ' 组') : ('更新 ' + res.changed_sets + ' 组');
