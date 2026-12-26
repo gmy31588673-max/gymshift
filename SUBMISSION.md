@@ -63,3 +63,15 @@ Capture notes: desktop width, hide bookmarks bar, keep the green confirmation vi
 - [ ] Confirm live URL loads and Connect Hevy reaches the consent screen
 - [ ] Confirm privacy/terms URLs load
 - [ ] Submit before the deadline and save the confirmation
+## Review addendum (2026-12-26, overrides above where they differ)
+
+Testing instructions by account state:
+- 0–2 routines: connect, seed the two GymShift starter routines, then try Progress / Deload / Volume writeback on a seeded routine.
+- 3+ routines: seed is intentionally locked so GymShift never crowds out your own routines (Hevy free accounts are limited). Create a temporary test routine in Hevy, or run Deload on any routine: writeback only changes weights/sets and appends one timestamp line to the notes; exercise order, supersets, rest seconds and original notes are preserved, and the result is read back to verify.
+
+Screenshot order (3 required, writeback first):
+1. `01-writeback-verified.png` — Seed + Writeback panel after a verified writeback, green confirmation visible.
+2. `02-routine-detail.png` — Upper Strength detail after Progress (62.5 kg bench etc.), metadata preserved.
+3. `03-connected-overview-seed.png` — Connected overview / one-click seed for empty accounts.
+
+Before submitting: submit the OAuth app for Integration Review in the Hevy Developer Portal (unreviewed apps are capped at 10 connected accounts), re-check refresh-after-expiry and logout/reconnect, and decide on English UI copy for screenshots (current production UI is Chinese-first).
