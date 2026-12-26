@@ -2,8 +2,32 @@
 
 GymShift — connect your Hevy account and shift your training into gear.
 
-- Site: https://gmy31588673-max.github.io/gymshift/
-- Hevy OAuth redirect URI: https://gmy31588673-max.github.io/gymshift/oauth/callback
 - Requested Hevy scopes: `read-workout`, `modify-workout`, `read-routine`, `modify-routine`, `read-exercise`, `read-profile`
+- Backend: Vercel Hobby (free) serverless functions in `api/`, same domain as the static page. No database, no paid services.
+- Legacy static mirror: https://gmy31588673-max.github.io/gymshift/ (GitHub Pages cannot run the backend; use the Vercel deployment to connect Hevy.)
 
-The Hevy client secret must stay on a server and must never be committed to this public repository or shipped to the browser. GitHub Pages hosts the landing and OAuth callback pages; exchanging the authorization code for tokens requires a backend endpoint.
+## Backend endpoints
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/health` | Deployment check; reports only whether the secret is configured |
+| `GET /api/auth/start` | Sets a one-time `state` cookie, redirects to Hevy authorize |
+| `GET /api/auth/callback` | Verifies `state`, exchanges the code at `POST https://hevy.com/api/token`, stores tokens AES-256-GCM-encrypted in an httpOnly cookie |
+| `GET /api/auth/session` | Connection status only, never tokens |
+| `POST /api/auth/logout` | Clears the session cookie |
+| `GET /api/hevy/me` | Proxies Hevy `GET /v1/user/info`; refreshes single-flight when expired (refresh tokens are single-use and rotate) |
+
+## Deploy (free)
+
+1. Import this repository into Vercel (Hobby plan). Framework preset: Other. No build command, no output directory.
+2. In Vercel Project Settings → Environment Variables, add `HEVY_CLIENT_SECRET` (Production). Optionally override `HEVY_CLIENT_ID` and `HEVY_REDIRECT_URI`.
+3. Redeploy, then open `/api/health` and confirm `"configured": true` and the `redirect_uri` value.
+4. In the Hevy developer dashboard, set the app redirect URI to that exact `redirect_uri` (`https://<your-vercel-domain>/api/auth/callback`).
+5. Open the site, click Connect, authorize on Hevy, and verify `/api/auth/session` shows `connected: true`.
+
+## Security notes
+
+- The Hevy client secret must stay on the server: never commit it, never ship it to the browser, never log it. `.env*` files are git-ignored.
+- Access/refresh tokens never appear in URLs or `localStorage`; they live encrypted in an httpOnly, Secure, SameSite=Lax cookie.
+- Rotating the Hevy client secret invalidates existing sessions (the cookie key is derived from it); users simply reconnect.
+- Hevy documents no token-revocation endpoint, so logout is local; users can also disconnect the app in Hevy settings.
