@@ -33,7 +33,7 @@ function detail(data) {
   return typeof v === 'string' ? v.slice(0, 200) : null;
 }
 async function hevy(path, state) {
-  const call = () => fetch(BASE + path, { headers: { authorization: 'Bearer ' + state.session.access_token } });
+  const call = () => fetch(BASE + path, { headers: { authorization: 'Bearer ' + state.session.a } });
   let res = await call();
   if (res.status === 401 && !state.retried) {
     state.retried = true;
