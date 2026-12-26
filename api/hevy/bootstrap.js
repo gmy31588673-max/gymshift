@@ -1,6 +1,6 @@
 import { getSession, ensureFresh, refreshSession, sessionCookie, json } from '../_lib.js';
 
-const BASE = 'https://hevy.com/api/public';
+const BASE = 'https://api.hevyapp.com/v1';
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const str = (v) => (typeof v === 'string' ? v : null);
 const arr = (v) => (Array.isArray(v) ? v : []);
