@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GymShift — Hevy 连接</title>
+<style>body{font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:#0b0f14;color:#f2f5f8;margin:0;display:grid;place-items:center;min-height:100vh}main{max-width:640px;padding:48px 24px;text-align:center}h1{font-size:42px;margin:0 0 12px}p{color:#aeb9c4;line-height:1.7;font-size:18px}a{color:#5db4ff}</style>
+</head>
+<body>
+<main>
+<h1>GymShift</h1>
+<p id="status">正在处理 Hevy 授权…</p>
+<p><a href="../../">返回首页</a></p>
+</main>
+<script>
+const params = new URLSearchParams(location.search);
+const statusEl = document.getElementById('status');
+const error = params.get('error');
+const code = params.get('code');
+const state = params.get('state');
+const expected = sessionStorage.getItem('gymshift_oauth_state');
+if (error) {
+  statusEl.textContent = '授权未完成：' + error;
+} else if (!code) {
+  statusEl.textContent = '未收到 Hevy 授权码，请从首页重新连接。';
+} else if (expected && state !== expected) {
+  statusEl.textContent = '授权状态校验失败，请从首页重新连接。';
+} else {
+  sessionStorage.removeItem('gymshift_oauth_state');
+  statusEl.textContent = '已收到 Hevy 授权。正在等待 GymShift 服务端完成连接。';
+}
+history.replaceState(null, '', location.pathname);
+</script>
+</body>
+</html>
