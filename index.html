@@ -14,24 +14,19 @@
 <p class="note" id="status"></p>
 </main>
 <script>
-const HEVY_CLIENT_ID = '__HEVY_CLIENT_ID__';
+const HEVY_CLIENT_ID = '6612c3a937463801a4ce754402de7ac3';
 const REDIRECT_URI = 'https://gmy31588673-max.github.io/gymshift/oauth/callback';
 const link = document.getElementById('connect');
 const statusEl = document.getElementById('status');
-if (!HEVY_CLIENT_ID || HEVY_CLIENT_ID.startsWith('__')) {
-  link.setAttribute('aria-disabled', 'true');
-  statusEl.textContent = 'Hevy OAuth 正在配置中。';
-} else {
-  link.addEventListener('click', () => {
-    const state = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random();
-    sessionStorage.setItem('gymshift_oauth_state', state);
-    const url = new URL('https://hevy.com/oauth/authorize');
-    url.searchParams.set('client_id', HEVY_CLIENT_ID);
-    url.searchParams.set('redirect_uri', REDIRECT_URI);
-    url.searchParams.set('state', state);
-    link.href = url.toString();
-  });
-}
+link.addEventListener('click', () => {
+  const state = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random();
+  sessionStorage.setItem('gymshift_oauth_state', state);
+  const url = new URL('https://hevy.com/oauth/authorize');
+  url.searchParams.set('client_id', HEVY_CLIENT_ID);
+  url.searchParams.set('redirect_uri', REDIRECT_URI);
+  url.searchParams.set('state', state);
+  link.href = url.toString();
+});
 </script>
 </body>
 </html>
