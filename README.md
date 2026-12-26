@@ -39,3 +39,9 @@ Production (free, Vercel Hobby): https://gymshift-five.vercel.app/
 
 - `GET /api/hevy/bootstrap` aggregates Hevy `GET /v1/user/info`, `GET /v1/routines` (paginated, up to 5 pages), `GET /v1/workouts?page=1&pageSize=10` and `GET /v1/workouts/count`, normalized for the UI. It never writes to Hevy.
 - The home page shows real routines/workouts when connected; when disconnected, empty, or the API fails it falls back to a clearly labelled Sandbox. Local day selection is a preview only and does not write back.
+## Seed routines + writeback
+
+- `POST /api/hevy/routines` with `{action:"seed"}` creates two starter routines (Upper Strength, Lower + Core) in a near-empty Hevy account. It is idempotent and refuses accounts with 3+ routines.
+- `POST /api/hevy/routines` with `{action:"apply", routineId, mode}` writes a shift back to Hevy: `progress` adds weight, `deload` cuts weight 10%, `volume` adds one set per exercise. The routine is re-read fresh, updated, stamped in its notes, then read back to verify.
+- The homepage "写回 Hevy" panel drives both actions with a two-step confirm.
+- Hevy Labs submission copy, screenshot list and judge path: see `SUBMISSION.md`.
